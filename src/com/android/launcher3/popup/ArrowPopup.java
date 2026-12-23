@@ -507,11 +507,14 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
         }
 
         setX(x);
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) getLayoutParams();
         if (Gravity.isVertical(mGravity)) {
+            lp.gravity = Gravity.TOP;
+            lp.topMargin = 0;
+            lp.bottomMargin = 0;
             return;
         }
 
-        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) getLayoutParams();
         FrameLayout.LayoutParams arrowLp = (FrameLayout.LayoutParams) mArrow.getLayoutParams();
         if (mIsAboveIcon) {
             arrowLp.gravity = lp.gravity = Gravity.BOTTOM;
@@ -544,7 +547,15 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
             mArrow.setVisibility(INVISIBLE);
         }
         if (Gravity.isVertical(mGravity)) {
-            setY(dragLayer.getHeight() / 2 - getMeasuredHeight() / 2);
+            int minY = insets.top;
+            int centeredY = dragLayer.getHeight() / 2 - getMeasuredHeight() / 2;
+            setY(Math.max(minY, centeredY));
+        } else if (getTranslationY() + t < insets.top
+                || getTranslationY() + b > dragLayer.getHeight() - insets.bottom) {
+            int maxY = Math.max(insets.top,
+                    dragLayer.getHeight() - insets.bottom - getMeasuredHeight());
+            setY(Math.max(insets.top, Math.min(getY(), maxY)));
+            mArrow.setVisibility(INVISIBLE);
         }
     }
 

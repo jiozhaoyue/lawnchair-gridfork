@@ -208,9 +208,17 @@ class WallpaperCarouselView @JvmOverloads constructor(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val resolvedHeightSpec = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) {
+            MeasureSpec.makeMeasureSpec(
+                resources.getDimensionPixelSize(R.dimen.wallpaper_carousel_height),
+                MeasureSpec.EXACTLY,
+            )
+        } else {
+            heightMeasureSpec
+        }
         super.onMeasure(
             MeasureSpec.makeMeasureSpec(calculateTotalWidth(), MeasureSpec.EXACTLY),
-            heightMeasureSpec,
+            resolvedHeightSpec,
         )
     }
 

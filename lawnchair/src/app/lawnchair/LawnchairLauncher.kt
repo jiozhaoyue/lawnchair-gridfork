@@ -379,7 +379,16 @@ class LawnchairLauncher : QuickstepLauncher() {
     ): OptionsPopupView<T>? where T : Context?, T : ActivityContext? {
         if (activityContext == null) return null
 
-        val isEmpty = WallpaperService.INSTANCE.get(this).getTopWallpapers().isEmpty()
+        val res = resources
+        val insets = activityContext.dragLayer.insets
+        val availableHeight = activityContext.dragLayer.height - insets.top - insets.bottom
+        val carouselHeight = res.getDimensionPixelSize(R.dimen.wallpaper_carousel_height) +
+            res.getDimensionPixelSize(R.dimen.system_shortcut_margin_start) * 2
+        val itemHeight = res.getDimensionPixelSize(R.dimen.bg_popup_item_height) +
+            res.getDimensionPixelSize(R.dimen.popup_margin)
+        val estimatedWithCarousel = carouselHeight + items.size * itemHeight
+        val carouselFits = availableHeight <= 0 || estimatedWithCarousel <= availableHeight
+        val isEmpty = !carouselFits || WallpaperService.INSTANCE.get(this).getTopWallpapers().isEmpty()
         val layout = if (isEmpty) R.layout.longpress_options_menu else R.layout.wallpaper_options_popup
 
         val popup = activityContext.layoutInflater.inflate(layout, activityContext.dragLayer, false) as OptionsPopupView<T>
