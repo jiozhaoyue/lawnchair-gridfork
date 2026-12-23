@@ -123,7 +123,7 @@ data class LayoutSnapshotEntry(
                 parentId = obj.optString("parentId", "").takeIf { it.isNotEmpty() && it != "null" },
                 name = obj.optString("name", ""),
                 note = obj.optString("note", ""),
-                branch = obj.optString("branch", DEFAULT_BRANCH).ifBlank { DEFAULT_BRANCH },
+                branch = obj.optString("branch", LayoutSnapshotManager.DEFAULT_BRANCH).ifBlank { LayoutSnapshotManager.DEFAULT_BRANCH },
                 createdAtMs = obj.optLong("createdAtMs", 0L),
                 isAuto = obj.optBoolean("isAuto", false),
                 isPinned = obj.optBoolean("isPinned", false),
