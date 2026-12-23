@@ -267,17 +267,17 @@ android {
         }
 
         github {
-            applicationId 'app.lawnchair.gridfork'
+            applicationId 'jiozhaoyue.app.lawnchair.gridfork'
             dimension "channel"
         }
 
         nightly {
-            applicationId 'app.lawnchair.gridfork'
+            applicationId 'jiozhaoyue.app.lawnchair.gridfork'
             dimension "channel"
         }
 
         play {
-            applicationId "app.lawnchair.gridfork.play"
+            applicationId "jiozhaoyue.app.lawnchair.gridfork.play"
             dimension "channel"
             isDefault true
         }
