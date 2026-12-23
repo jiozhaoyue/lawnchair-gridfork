@@ -853,4 +853,26 @@
     <string name="lawnchair_actions">操作</string>
     <string name="lawnchair_action_failed">未能触发操作</string>
     <string name="please_wait">请稍等…</string>
+    <string name="large_folder_enlarge">放大为大文件夹</string>
+    <string name="large_folder_shrink">缩小为普通文件夹</string>
+    <string name="large_folder_no_space">没有足够空间放置大文件夹</string>
+    <string name="large_folder_settings">文件夹设置</string>
+    <string name="large_folders_label">大文件夹</string>
+    <string name="large_folders_description">新建大文件夹的默认行为，每个文件夹也可通过长按菜单单独调整。</string>
+    <string name="large_folder_size_label">桌面占位尺寸</string>
+    <string name="large_folder_columns">列数</string>
+    <string name="large_folder_rows">行数</string>
+    <string name="large_folder_inner_grid_label">内部网格（独立）</string>
+    <string name="large_folder_inner_columns">内部列数</string>
+    <string name="large_folder_inner_rows">内部行数</string>
+    <string name="large_folder_behaviour_label">应用放不下时</string>
+    <string name="large_folder_behaviour_expand">打开文件夹</string>
+    <string name="large_folder_behaviour_scroll">在文件夹内滚动</string>
+    <string name="large_folder_scroll_direction_label">滚动方向</string>
+    <string name="large_folder_scroll_vertical">垂直</string>
+    <string name="large_folder_scroll_horizontal">水平</string>
+    <string name="large_folder_show_scroll_bar">显示滚动条</string>
+    <string name="folder_open_single_page">展开文件夹单页显示</string>
+    <string name="folder_open_single_page_description">打开文件夹时按单页大网格展开，不强制分页</string>
+    <string name="enable_cover_mode_description">点击打开首个应用，上滑打开文件夹</string>
 </resources>

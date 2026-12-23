@@ -757,6 +757,12 @@ class PreferenceManager2 @Inject constructor(
         onSet = { reloadHelper.reloadGrid() },
     )
 
+    val folderOpenSinglePage = preference(
+        key = booleanPreferencesKey(name = "folder_open_single_page"),
+        defaultValue = true,
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
     val additionalFonts = preference(
         key = stringPreferencesKey(name = "additional_fonts"),
         defaultValue = "",

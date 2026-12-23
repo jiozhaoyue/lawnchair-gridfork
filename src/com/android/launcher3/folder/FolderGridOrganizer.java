@@ -36,7 +36,8 @@ public class FolderGridOrganizer {
     private final Point mPoint = new Point();
     private final int mMaxCountX;
     private final int mMaxCountY;
-    private final int mMaxItemsPerPage;
+    private int mMaxItemsPerPage;
+    private boolean mSinglePage = false;
 
     private int mNumItemsInFolder;
     private int mCountX;
@@ -71,7 +72,22 @@ public class FolderGridOrganizer {
     /**
      * Updates the organizer to reflect the content size
      */
+    public FolderGridOrganizer setSinglePage(boolean singlePage) {
+        if (mSinglePage != singlePage) {
+            mSinglePage = singlePage;
+            int prev = mNumItemsInFolder;
+            mNumItemsInFolder = -1;
+            setContentSize(Math.max(0, prev));
+        }
+        return this;
+    }
+
     public FolderGridOrganizer setContentSize(int contentSize) {
+        if (mSinglePage && mMaxCountX > 0) {
+            mMaxItemsPerPage = Math.max(mMaxCountX * mMaxCountY, contentSize);
+        } else {
+            mMaxItemsPerPage = mMaxCountX * mMaxCountY;
+        }
         if (contentSize != mNumItemsInFolder) {
             calculateGridSize(contentSize);
 
@@ -103,7 +119,11 @@ public class FolderGridOrganizer {
         int gridCountX = mCountX;
         int gridCountY = mCountY;
 
-        if (count >= mMaxItemsPerPage) {
+        if (mSinglePage && mMaxCountX > 0 && count > mMaxCountX * mMaxCountY) {
+            gridCountX = mMaxCountX;
+            gridCountY = (count + mMaxCountX - 1) / mMaxCountX;
+            done = true;
+        } else if (count >= mMaxItemsPerPage) {
             gridCountX = mMaxCountX;
             gridCountY = mMaxCountY;
             done = true;

@@ -267,7 +267,7 @@ android {
         }
 
         github {
-            applicationId 'app.lawnchair'
+            applicationId 'app.lawnchair.gridfork'
             dimension "channel"
         }
 
@@ -277,7 +277,7 @@ android {
         }
 
         play {
-            applicationId "app.lawnchair.play"
+            applicationId "app.lawnchair.gridfork.play"
             dimension "channel"
             isDefault true
         }

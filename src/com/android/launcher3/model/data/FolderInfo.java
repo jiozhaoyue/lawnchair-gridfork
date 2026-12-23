@@ -70,8 +70,11 @@ public class FolderInfo extends CollectionInfo {
     /** Scrolling large folder hides its scroll bar. */
     public static final int FLAG_LARGE_FOLDER_HIDE_SCROLL_BAR = 0x00000800;
 
-    /** Largest supported span or inner grid axis for a large folder. */
+    /** Largest supported desktop tile span axis for a large folder. */
     public static final int LARGE_FOLDER_MAX_SPAN = 5;
+
+    /** Largest supported decoupled inner grid axis (encoded in 4-bit nibbles, max 15). */
+    public static final int LARGE_FOLDER_MAX_INNER_GRID = 8;
 
     /** Optional decoupled inner grid encoded in options bits [12..15] (cols) and [16..19] (rows). */
     private static final int LARGE_FOLDER_GRID_COLS_SHIFT = 12;
@@ -89,7 +92,7 @@ public class FolderInfo extends CollectionInfo {
      */
     public int getLargeFolderColumns() {
         int raw = (options >>> LARGE_FOLDER_GRID_COLS_SHIFT) & LARGE_FOLDER_GRID_MASK;
-        if (raw >= 1 && raw <= LARGE_FOLDER_MAX_SPAN) {
+        if (raw >= 1 && raw <= LARGE_FOLDER_MAX_INNER_GRID) {
             return raw;
         }
         if (spanX == 2 && spanY == 2) {
@@ -104,7 +107,7 @@ public class FolderInfo extends CollectionInfo {
      */
     public int getLargeFolderRows() {
         int raw = (options >>> LARGE_FOLDER_GRID_ROWS_SHIFT) & LARGE_FOLDER_GRID_MASK;
-        if (raw >= 1 && raw <= LARGE_FOLDER_MAX_SPAN) {
+        if (raw >= 1 && raw <= LARGE_FOLDER_MAX_INNER_GRID) {
             return raw;
         }
         if (spanX == 2 && spanY == 2) {
@@ -115,8 +118,8 @@ public class FolderInfo extends CollectionInfo {
 
     /** Stores an explicit decoupled inner grid in {@link #options} without DB schema changes. */
     public void setLargeFolderGrid(int cols, int rows) {
-        int clampedCols = Math.max(0, Math.min(LARGE_FOLDER_MAX_SPAN, cols));
-        int clampedRows = Math.max(0, Math.min(LARGE_FOLDER_MAX_SPAN, rows));
+        int clampedCols = Math.max(0, Math.min(LARGE_FOLDER_MAX_INNER_GRID, cols));
+        int clampedRows = Math.max(0, Math.min(LARGE_FOLDER_MAX_INNER_GRID, rows));
         int clearMask = (LARGE_FOLDER_GRID_MASK << LARGE_FOLDER_GRID_COLS_SHIFT)
                 | (LARGE_FOLDER_GRID_MASK << LARGE_FOLDER_GRID_ROWS_SHIFT);
         options = (options & ~clearMask)

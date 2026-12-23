@@ -125,13 +125,13 @@ fun LargeFolderSettingsSheet(
                 StepperPreference(
                     label = stringResource(id = R.string.large_folder_inner_columns),
                     value = innerCols,
-                    range = 1..FolderInfo.LARGE_FOLDER_MAX_SPAN,
+                    range = 1..FolderInfo.LARGE_FOLDER_MAX_INNER_GRID,
                     onValueChange = { applyInnerGrid(it, innerRows) },
                 )
                 StepperPreference(
                     label = stringResource(id = R.string.large_folder_inner_rows),
                     value = innerRows,
-                    range = 1..FolderInfo.LARGE_FOLDER_MAX_SPAN,
+                    range = 1..FolderInfo.LARGE_FOLDER_MAX_INNER_GRID,
                     onValueChange = { applyInnerGrid(innerCols, it) },
                 )
             }

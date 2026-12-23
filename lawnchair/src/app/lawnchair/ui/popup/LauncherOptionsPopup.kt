@@ -64,8 +64,9 @@ object LauncherOptionsPopup {
     ): ArrayList<OptionItem> {
         val prefs2 = getInstance(launcher!!)
         val lockHomeScreen = prefs2.lockHomeScreen.firstCached()
-        val optionOrder = prefs2
-            .launcherPopupOrder.firstCached().toLauncherOptions()
+        val rawOrder = prefs2.launcherPopupOrder.firstCached()
+        val parsedOrder = rawOrder.toLauncherOptions().filter { it.identifier.isNotBlank() }
+        val optionOrder = if (parsedOrder.isEmpty()) DEFAULT_ORDER else parsedOrder
 
         val wallpaperResString =
             if (Utilities.existsStyleWallpapers(launcher)) R.string.styles_wallpaper_button_text else R.string.wallpapers
@@ -153,6 +154,12 @@ object LauncherOptionsPopup {
             .filter { it.identifier != "default_page" || !launcher.workspace.isCurrentPageDefault }
             .mapNotNull { optionsList[it.identifier] }
             .forEach { options.add(it) }
+
+        // Always keep Home settings accessible from the long-press popup.
+        val homeSettingsItem = optionsList["home_settings"]
+        if (homeSettingsItem != null && options.none { it === homeSettingsItem }) {
+            options.add(homeSettingsItem)
+        }
 
         return options
     }

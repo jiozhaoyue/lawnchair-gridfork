@@ -59,6 +59,9 @@ import com.android.launcher3.util.ViewCache;
 import com.android.launcher3.views.ActivityContext;
 import com.android.launcher3.views.ClipPathView;
 
+import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
+import app.lawnchair.preferences2.PreferenceManager2;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -143,6 +146,9 @@ public class FolderPagedView extends PagedView<PageIndicatorDots> implements Cli
      */
     private void setupContentDimensions(int count) {
         mAllocatedContentSize = count;
+        boolean singlePage = PreferenceCacheExtensionsKt.firstCached(
+                PreferenceManager2.Companion.getInstance(getContext()).getFolderOpenSinglePage());
+        mOrganizer.setSinglePage(singlePage);
         mOrganizer.setContentSize(count);
         mGridCountX = mOrganizer.getCountX();
         mGridCountY = mOrganizer.getCountY();

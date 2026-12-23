@@ -84,13 +84,18 @@ fun FolderPreferences(
                 label = stringResource(id = R.string.max_folder_columns),
                 adapter = prefs2.folderColumns.getAdapter(),
                 step = 1,
-                valueRange = 2..5,
+                valueRange = 2..8,
             )
             SliderPreference(
                 label = stringResource(id = R.string.max_folder_rows),
                 adapter = prefs.folderRows.getAdapter(),
                 step = 1,
-                valueRange = 2..5,
+                valueRange = 2..12,
+            )
+            SwitchPreference(
+                adapter = prefs2.folderOpenSinglePage.getAdapter(),
+                label = stringResource(id = R.string.folder_open_single_page),
+                description = stringResource(id = R.string.folder_open_single_page_description),
             )
         }
 

@@ -166,6 +166,8 @@
     <string name="large_folder_scroll_vertical">Vertical</string>
     <string name="large_folder_scroll_horizontal">Horizontal</string>
     <string name="large_folder_show_scroll_bar">Show scroll bar</string>
+    <string name="folder_open_single_page">Single-page opened folder</string>
+    <string name="folder_open_single_page_description">Expand opened folders into a single grid instead of forcing pagination</string>
     <string name="enable_cover_mode">Cover mode</string>
     <string name="enable_cover_mode_description">Tap to open first app, swipe up to open folder</string>
     <string name="launch_cover_app">Open cover app</string>
