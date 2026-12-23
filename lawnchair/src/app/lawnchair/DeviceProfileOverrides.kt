@@ -1,6 +1,7 @@
 package app.lawnchair
 
 import android.content.Context
+import android.content.res.Configuration
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
@@ -33,7 +34,45 @@ class DeviceProfileOverrides @Inject constructor(
             gridInfo to option.name
         }
 
-    fun getGridInfo() = DBGridInfo(prefs)
+    fun isLandscape(): Boolean = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    fun getGridInfo(): DBGridInfo {
+        val base = DBGridInfo(prefs)
+        val mode = preferenceManager2.adaptiveLayoutMode.firstCached()
+        val landscape = isLandscape()
+        if (!landscape || mode == MODE_SAME) return base
+
+        if (mode == MODE_DUAL_PROFILE) {
+            val lCols = preferenceManager2.landscapeWorkspaceColumns.firstCached().coerceIn(3, 20)
+            val lRows = preferenceManager2.landscapeWorkspaceRows.firstCached().coerceIn(3, 20)
+            val lHotseat = preferenceManager2.landscapeHotseatColumns.firstCached().coerceIn(3, 20)
+            val candidate = DBGridInfo(
+                numHotseatColumns = lHotseat,
+                numRows = lRows,
+                numColumns = lCols,
+            )
+            val dbExists = context.getDatabasePath(candidate.dbFile).exists()
+            return if (dbExists) {
+                candidate
+            } else {
+                // Keep base layout until the user creates/transposes the landscape DB so rotating
+                // never surprises the user with an empty home screen.
+                base
+            }
+        }
+
+        // AUTO_TRANSPOSE: check if transposed DB exists; otherwise keep base DB with tuned sizing.
+        val transposed = DBGridInfo(
+            numHotseatColumns = base.numHotseatColumns,
+            numRows = base.numColumns,
+            numColumns = base.numRows,
+        )
+        return if (base.numRows != base.numColumns && context.getDatabasePath(transposed.dbFile).exists()) {
+            transposed
+        } else {
+            base
+        }
+    }
 
     fun getGridInfo(gridName: String) = predefinedGrids
         .first { it.second == gridName }
@@ -68,9 +107,7 @@ class DeviceProfileOverrides @Inject constructor(
     )
 
     fun getTextFactors() = TextFactors(preferenceManager2)
-    override fun close() {
-        TODO("Not yet implemented")
-    }
+    override fun close() = Unit
 
     data class DBGridInfo(
         val numHotseatColumns: Int,
@@ -97,6 +134,7 @@ class DeviceProfileOverrides @Inject constructor(
         val numFolderColumns: Int,
 
         val iconSizeFactor: Float,
+        val landscapeIconSizeFactor: Float,
         val allAppsIconSizeFactor: Float,
         val allAppsIconTextSizeFactor: Float,
 
@@ -122,6 +160,7 @@ class DeviceProfileOverrides @Inject constructor(
             numFolderColumns = prefs2.folderColumns.firstCached(gridOption = defaultGrid),
 
             iconSizeFactor = prefs2.homeIconSizeFactor.firstCached(),
+            landscapeIconSizeFactor = prefs2.landscapeIconSizeFactor.firstCached(),
             allAppsIconSizeFactor = prefs2.drawerIconSizeFactor.firstCached(),
             allAppsIconTextSizeFactor =
             if (prefs2.showIconLabelsInDrawer.firstCached()) {
@@ -180,11 +219,11 @@ class DeviceProfileOverrides @Inject constructor(
                 idp.numDatabaseHotseatIcons = requiredSlots
             }
 
-            // apply icon and text size
+            // apply icon and text size (per-orientation tuned)
             idp.iconSize[INDEX_DEFAULT] *= iconSizeFactor
-            idp.iconSize[INDEX_LANDSCAPE] *= iconSizeFactor
+            idp.iconSize[INDEX_LANDSCAPE] *= iconSizeFactor * landscapeIconSizeFactor
             idp.iconSize[INDEX_TWO_PANEL_PORTRAIT] *= iconSizeFactor
-            idp.iconSize[INDEX_TWO_PANEL_LANDSCAPE] *= iconSizeFactor
+            idp.iconSize[INDEX_TWO_PANEL_LANDSCAPE] *= iconSizeFactor * landscapeIconSizeFactor
 
             idp.allAppsIconSize[INDEX_DEFAULT] *= allAppsIconSizeFactor
             idp.allAppsIconSize[INDEX_LANDSCAPE] *= allAppsIconSizeFactor
@@ -229,6 +268,10 @@ class DeviceProfileOverrides @Inject constructor(
     }
 
     companion object {
+        const val MODE_SAME = "SAME"
+        const val MODE_AUTO_TRANSPOSE = "AUTO_TRANSPOSE"
+        const val MODE_DUAL_PROFILE = "DUAL_PROFILE"
+
         @JvmField
         val INSTANCE = DaggerSingletonObject(LauncherAppComponent::getDPO)
     }

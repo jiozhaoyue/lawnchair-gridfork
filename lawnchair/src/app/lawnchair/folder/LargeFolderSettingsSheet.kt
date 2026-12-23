@@ -16,7 +16,10 @@
 
 package app.lawnchair.folder
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,6 +27,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +57,7 @@ import com.android.launcher3.model.data.FolderInfo
  * Settings of a single folder: desktop tile span (spanX x spanY) and independent inner icon grid
  * (e.g. 2x2 tile with 3x3 9-grid, not aligned to the workspace grid), plus overflow/scroll mode.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LargeFolderSettingsSheet(
     launcher: Launcher,
@@ -122,6 +127,20 @@ fun LargeFolderSettingsSheet(
 
         if (columns > 1 || rows > 1) {
             PreferenceGroup(heading = stringResource(id = R.string.large_folder_inner_grid_label)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                ) {
+                    listOf(2 to 2, 3 to 3, 3 to 4, 4 to 4, 4 to 5, 5 to 5).forEach { (c, r) ->
+                        FilterChip(
+                            selected = innerCols == c && innerRows == r,
+                            onClick = { applyInnerGrid(c, r) },
+                            label = { Text(text = "${c}×$r") },
+                        )
+                    }
+                }
                 StepperPreference(
                     label = stringResource(id = R.string.large_folder_inner_columns),
                     value = innerCols,

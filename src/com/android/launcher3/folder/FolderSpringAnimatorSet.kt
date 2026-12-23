@@ -292,6 +292,17 @@ class FolderSpringAnimatorSet(val animatorSet: AnimatorSet) {
             isOpening: Boolean,
             property: MultiPropertyFactory<*>.MultiProperty,
         ) {
+            val prefs2 = app.lawnchair.preferences2.PreferenceManager2.getInstance(context)
+            val depthEnabled = app.lawnchair.preferences2.PreferenceCacheExtensionsKt
+                .firstCached(prefs2.wallpaperDepthEffect)
+            val zoomAmount = if (depthEnabled) {
+                app.lawnchair.preferences2.PreferenceCacheExtensionsKt
+                    .firstCached(prefs2.wallpaperZoomAmount)
+                    .coerceIn(0f, 0.35f)
+            } else {
+                0f
+            }
+            if (zoomAmount <= 0f) return
             playSpringAnimation(
                 context = context,
                 animatorSet = animatorSet,
@@ -300,7 +311,7 @@ class FolderSpringAnimatorSet(val animatorSet: AnimatorSet) {
                 stiffness = STIFFNESS_SHAPE_POSITION,
                 damping = DAMPING_SHAPE_POSITION,
                 startValue = 0f,
-                endValue = WALLPAPER_ZOOM,
+                endValue = zoomAmount,
                 minVisibleChange = MIN_VISIBLE_CHANGE_SCALE,
                 property = MULTI_PROPERTY_VALUE,
                 view = property,

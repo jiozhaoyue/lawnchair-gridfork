@@ -60,30 +60,32 @@ object LargeFolderController {
     @JvmStatic
     fun showResizePopup(launcher: Launcher, icon: FolderIcon): DragOptions.PreDragCondition? {
         val info = icon.mInfo
-        val size = maxOf(info.spanX, info.spanY)
         val maxSpan = getMaxSpan(icon)
-        val maxSquare = minOf(maxSpan.x, maxSpan.y)
 
         val buttons = mutableListOf<OptionsPopupView.OptionItem>()
-        if (size + 1 <= maxSquare) {
+        val nextX = (info.spanX + 1).coerceAtMost(maxSpan.x)
+        val nextY = (info.spanY + 1).coerceAtMost(maxSpan.y)
+        if (nextX > info.spanX || nextY > info.spanY) {
             buttons += OptionsPopupView.OptionItem(
                 launcher,
                 R.string.large_folder_enlarge,
                 R.drawable.ic_folder_enlarge,
                 StatsLogManager.LauncherEvent.IGNORE,
             ) {
-                resize(launcher, icon, size + 1, size + 1)
+                resize(launcher, icon, nextX, nextY)
                 true
             }
         }
         if (info.spanX > 1 || info.spanY > 1) {
+            val prevX = (info.spanX - 1).coerceAtLeast(1)
+            val prevY = (info.spanY - 1).coerceAtLeast(1)
             buttons += OptionsPopupView.OptionItem(
                 launcher,
                 R.string.large_folder_shrink,
                 R.drawable.ic_folder_shrink,
                 StatsLogManager.LauncherEvent.IGNORE,
             ) {
-                resize(launcher, icon, size - 1, size - 1)
+                resize(launcher, icon, prevX, prevY)
                 true
             }
         }
@@ -173,10 +175,16 @@ object LargeFolderController {
                 FolderInfo.FLAG_LARGE_FOLDER_HIDE_SCROLL_BAR,
                 !prefs.largeFolderShowScrollBarByDefault.firstCached(),
             )
+            val defCols = prefs.largeFolderDefaultInnerCols.firstCached()
+            val defRows = prefs.largeFolderDefaultInnerRows.firstCached()
+            if (defCols > 0 && defRows > 0) {
+                info.setLargeFolderGrid(defCols, defRows)
+            }
         }
 
         val modelWriter = launcher.modelWriter
         val screenId = launcher.workspace.getCellLayoutId(cellLayout)
+        setOptionSilently(info, FolderInfo.FLAG_LARGE_FOLDER, isLarge)
         modelWriter.modifyItemInDatabase(
             info,
             CONTAINER_DESKTOP,
@@ -186,7 +194,6 @@ object LargeFolderController {
             newSpanX,
             newSpanY,
         )
-        setOptionSilently(info, FolderInfo.FLAG_LARGE_FOLDER, isLarge)
         modelWriter.updateItemInDatabase(info)
 
         icon.onLargeFolderSpanChanged()

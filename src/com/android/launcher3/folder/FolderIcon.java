@@ -109,6 +109,8 @@ import java.util.function.Predicate;
 
 import app.lawnchair.gestures.folder.FolderCoverMode;
 import app.lawnchair.gestures.folder.FolderLongPress;
+import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
+import app.lawnchair.preferences2.PreferenceManager2;
 
 /**
  * An icon that can appear on in the workspace representing an {@link Folder}.
@@ -181,6 +183,9 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     private final Rect mTmpRect2 = new Rect();
     private boolean mLargeHasOverflow;
     private int mSmallLabelTopMargin;
+    private int mSmallLabelTopPadding = -1;
+    private int mCachedTileColor = 0;
+    private boolean mHasCachedTileColor = false;
     private int mLargePressedSlot = -1;
     private int mLargeTouchedSlot = -1;
     private int mLargeLaunchSlot = -1;
@@ -826,6 +831,9 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
             if (mLabelCenterVertically == null) {
                 mLabelCenterVertically = mFolderName.isCenterVertically();
             }
+            if (mSmallLabelTopPadding < 0) {
+                mSmallLabelTopPadding = mFolderName.getPaddingTop();
+            }
             mFolderName.setCenterVertically(false);
             mFolderName.setPadding(mFolderName.getPaddingLeft(), 0,
                     mFolderName.getPaddingRight(), mFolderName.getPaddingBottom());
@@ -834,6 +842,10 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         }
         if (mLabelCenterVertically != null) {
             mFolderName.setCenterVertically(mLabelCenterVertically);
+        }
+        if (mSmallLabelTopPadding >= 0) {
+            mFolderName.setPadding(mFolderName.getPaddingLeft(), mSmallLabelTopPadding,
+                    mFolderName.getPaddingRight(), mFolderName.getPaddingBottom());
         }
         nameLp.topMargin = mSmallLabelTopMargin;
         boolean shouldCenterIcon = mActivity.getDeviceProfile().iconCenterVertically;
@@ -1108,7 +1120,7 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
             title = getContext().getString(R.string.unnamed_folder);
         }
         int size = mInfo.getContents().size();
-        if (size < MAX_NUM_ITEMS_IN_PREVIEW) {
+        if (isLargeFolderMode() || size < MAX_NUM_ITEMS_IN_PREVIEW) {
             return getContext().getString(R.string.folder_name_format_exact, title, size);
         } else {
             return getContext().getString(R.string.folder_name_format_overflow, title,
@@ -1197,7 +1209,11 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     }
 
     public float getLargeFolderCornerRadius() {
-        return Math.min(mActivity.getDeviceProfile().iconSizePx * LARGE_CORNER_FACTOR,
+        float factor = PreferenceCacheExtensionsKt.firstCached(
+                PreferenceManager2.Companion.getInstance(getContext())
+                        .getLargeFolderCornerRadiusFactor());
+        float clampedFactor = Math.max(0.05f, Math.min(1.5f, factor));
+        return Math.min(mActivity.getDeviceProfile().iconSizePx * clampedFactor,
                 Math.min(mLargeTileRect.width(), mLargeTileRect.height()) / 2f);
     }
 
@@ -1267,21 +1283,33 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         Paint.FontMetrics fm = mFolderName.getPaint().getFontMetrics();
         int textHeight = (int) Math.ceil(fm.bottom - fm.top);
         int contentHeight = iconSize + dp.iconDrawablePaddingPx + textHeight;
+        int minGapPx = Math.round(3f * getResources().getDisplayMetrics().density);
         int iconTop = dp.cellYPaddingPx >= 0
                 ? dp.cellYPaddingPx
-                : (int) Math.max(0, (cellHeight - contentHeight) / 2f);
-        int iconLeft = (int) Math.max(0, (cellWidth - iconSize) / 2f);
+                : (int) Math.max(minGapPx, (cellHeight - contentHeight) / 2f);
+        int iconLeft = Math.max(minGapPx, (int) Math.max(0, (cellWidth - iconSize) / 2f));
+        int maxTileBottomForLabel = height - textHeight - Math.max(0, dp.iconDrawablePaddingPx)
+                - minGapPx;
         int tileBottom = Math.round(height - cellHeight + iconTop + iconSize);
         if (mInfo.container == ItemInfo.NO_ID) {
             tileBottom = Math.min(tileBottom,
                     height - 2 * textHeight - 2 * dp.iconDrawablePaddingPx);
+        } else if (mFolderName.getVisibility() == VISIBLE && maxTileBottomForLabel > iconTop) {
+            tileBottom = Math.min(tileBottom, maxTileBottomForLabel);
         }
-        mLargeTileRect.set(iconLeft, iconTop, width - iconLeft,
-                Math.max(iconTop + iconSize, Math.min(height, tileBottom)));
+        int tileRight = Math.max(iconLeft + Math.min(iconSize, Math.max(1, width - 2 * minGapPx)),
+                width - iconLeft);
+        mLargeTileRect.set(iconLeft, iconTop, Math.min(width - minGapPx, tileRight),
+                Math.max(iconTop + Math.min(iconSize, Math.max(1, height - iconTop)),
+                        Math.min(height, tileBottom)));
         int tileColor = LawnchairUtilsKt.resolveFolderPreviewColor(getContext());
-        mLargeTilePaint.setColor(tileColor);
-        boolean lightTile = ColorUtils.calculateLuminance(tileColor | 0xFF000000) > 0.5;
-        mLargeIndicatorPaint.setColor(lightTile ? 0x66000000 : 0x99FFFFFF);
+        if (!mHasCachedTileColor || tileColor != mCachedTileColor) {
+            mHasCachedTileColor = true;
+            mCachedTileColor = tileColor;
+            mLargeTilePaint.setColor(tileColor);
+            boolean lightTile = ColorUtils.calculateLuminance(tileColor | 0xFF000000) > 0.5;
+            mLargeIndicatorPaint.setColor(lightTile ? 0x66000000 : 0x99FFFFFF);
+        }
 
         int pad = Math.round(Math.min(mLargeTileRect.width(), mLargeTileRect.height())
                 * LARGE_TILE_PADDING_FACTOR);

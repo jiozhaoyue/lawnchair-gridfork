@@ -104,6 +104,25 @@ fun FolderPreferences(
             heading = stringResource(id = R.string.large_folders_label),
             description = stringResource(id = R.string.large_folders_description),
         ) {
+            SliderPreference(
+                label = stringResource(id = R.string.large_folder_default_inner_cols),
+                adapter = prefs2.largeFolderDefaultInnerCols.getAdapter(),
+                step = 1,
+                valueRange = 1..8,
+            )
+            SliderPreference(
+                label = stringResource(id = R.string.large_folder_default_inner_rows),
+                adapter = prefs2.largeFolderDefaultInnerRows.getAdapter(),
+                step = 1,
+                valueRange = 1..8,
+            )
+            SliderPreference(
+                label = stringResource(id = R.string.large_folder_corner_radius_label),
+                adapter = prefs2.largeFolderCornerRadiusFactor.getAdapter(),
+                step = 0.05f,
+                valueRange = 0.05f..1.0f,
+                showAsPercentage = true,
+            )
             ListPreference(
                 adapter = largeFolderScrollAdapter,
                 entries = largeFolderBehaviourEntries(),

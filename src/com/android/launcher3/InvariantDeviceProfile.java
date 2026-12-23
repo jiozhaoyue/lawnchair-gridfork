@@ -567,14 +567,27 @@ public class InvariantDeviceProfile {
             defaultWallpaperSize.y = Math.max(defaultWallpaperSize.y, displayHeight);
 
             // We need to ensure that there is enough extra space in the wallpaper
-            // for the intended parallax effects
-            float parallaxFactor =
+            // for the intended parallax effects (user-adjustable via Wallpaper Studio).
+            float userWpMultiplier = 2.0f;
+            try {
+                userWpMultiplier = app.lawnchair.preferences2.PreferenceCacheExtensionsKt
+                        .firstCached(app.lawnchair.preferences2.PreferenceManager2
+                                .getInstance(context).getWallpaperWidthMultiplier());
+            } catch (Throwable ignored) {
+                userWpMultiplier = 2.0f;
+            }
+            float clampedMultiplier = Math.max(1.0f, Math.min(8.0f, userWpMultiplier));
+            float defaultFactor =
                     dpiFromPx(Math.min(displayWidth, displayHeight), displayInfo.getDensityDpi())
                             < 720
                             ? 2
                             : wallpaperTravelToScreenWidthRatio(displayWidth, displayHeight);
-            defaultWallpaperSize.x =
-                    Math.max(defaultWallpaperSize.x, Math.round(parallaxFactor * displayWidth));
+            float parallaxFactor = Math.abs(clampedMultiplier - 2.0f) > 0.01f
+                    ? clampedMultiplier
+                    : defaultFactor;
+            // Cap safely at 16384px to avoid exceeding GPU GL_MAX_TEXTURE_SIZE.
+            int desiredWidth = Math.min(16384, Math.round(parallaxFactor * displayWidth));
+            defaultWallpaperSize.x = Math.max(defaultWallpaperSize.x, desiredWidth);
         }
         supportedProfiles = Collections.unmodifiableList(localSupportedProfiles);
 

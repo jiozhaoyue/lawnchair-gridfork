@@ -154,12 +154,17 @@ class LawnchairLauncher : QuickstepLauncher() {
 
     private lateinit var colorScheme: ColorScheme
     private var hasBackGesture = false
+    private var lastOrientation: Int = android.content.res.Configuration.ORIENTATION_UNDEFINED
+    private var wallpaperDimView: View? = null
 
     val gestureController by unsafeLazy { GestureController(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         layoutInflater.factory2 = LawnchairLayoutFactory(this)
         super.onCreate(savedInstanceState)
+        lastOrientation = resources.configuration.orientation
+        installWallpaperDimOverlay()
+        observeGridforkEnhancements()
 
         prefs.launcherTheme.subscribeChanges(this, ::updateTheme)
         prefs.feedProvider.subscribeChanges(this, defaultOverlay::reconnect)
@@ -551,6 +556,106 @@ class LawnchairLauncher : QuickstepLauncher() {
             preferenceManager2.alwaysReloadIcons.firstCached()
         ) {
             LauncherAppState.getInstance(this).model.reloadIfActive()
+        }
+    }
+
+    private fun installWallpaperDimOverlay() {
+        val parent = dragLayer ?: return
+        if (wallpaperDimView != null) return
+        val scrim = View(this).apply {
+            isClickable = false
+            isFocusable = false
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            setBackgroundColor(android.graphics.Color.BLACK)
+            alpha = 0f
+        }
+        val lp = android.widget.FrameLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+        )
+        parent.addView(scrim, 0, lp)
+        wallpaperDimView = scrim
+    }
+
+    private fun observeGridforkEnhancements() {
+        preferenceManager2.wallpaperDimOpacity.get()
+            .distinctUntilChanged()
+            .onEach { opacity ->
+                wallpaperDimView?.alpha = opacity.coerceIn(0f, 0.85f)
+            }
+            .launchIn(scope = lifecycleScope)
+
+        preferenceManager2.hidePageIndicator.get()
+            .distinctUntilChanged()
+            .onEach { hide ->
+                val indicator = workspace?.pageIndicator ?: return@onEach
+                indicator.visibility = if (hide) View.GONE else View.VISIBLE
+            }
+            .launchIn(scope = lifecycleScope)
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        val prevOrientation = lastOrientation
+        super.onConfigurationChanged(newConfig)
+        if (prevOrientation != android.content.res.Configuration.ORIENTATION_UNDEFINED &&
+            prevOrientation != newConfig.orientation
+        ) {
+            lastOrientation = newConfig.orientation
+            playOrientationTransition()
+            val mode = preferenceManager2.adaptiveLayoutMode.firstCached()
+            if (mode != DeviceProfileOverrides.MODE_SAME) {
+                com.android.launcher3.InvariantDeviceProfile.INSTANCE.get(this)
+                    .onPreferencesChanged(this)
+            }
+        }
+    }
+
+    private fun playOrientationTransition() {
+        val style = preferenceManager2.orientationTransitionStyle.firstCached()
+        if (style == "NONE") return
+        val duration = preferenceManager2.orientationTransitionDurationMs.firstCached()
+            .toLong()
+            .coerceIn(120L, 600L)
+        val targets = listOfNotNull<View>(workspace, hotseat)
+        targets.forEach { view ->
+            view.animate().cancel()
+            when (style) {
+                "FADE" -> {
+                    view.alpha = 0f
+                    view.animate()
+                        .alpha(1f)
+                        .setDuration(duration)
+                        .setInterpolator(com.android.app.animation.Interpolators.EMPHASIZED_DECELERATE)
+                        .withLayer()
+                        .start()
+                }
+                "SLIDE" -> {
+                    val shift = 32f * resources.displayMetrics.density
+                    view.alpha = 0.2f
+                    view.translationY = shift
+                    view.animate()
+                        .alpha(1f)
+                        .translationY(0f)
+                        .setDuration(duration)
+                        .setInterpolator(com.android.app.animation.Interpolators.EMPHASIZED_DECELERATE)
+                        .withLayer()
+                        .start()
+                }
+                else -> {
+                    // FADE_SCALE (default)
+                    view.alpha = 0.15f
+                    view.scaleX = 0.94f
+                    view.scaleY = 0.94f
+                    view.animate()
+                        .alpha(1f)
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(duration)
+                        .setInterpolator(com.android.app.animation.Interpolators.EMPHASIZED_DECELERATE)
+                        .withLayer()
+                        .start()
+                }
+            }
         }
     }
 

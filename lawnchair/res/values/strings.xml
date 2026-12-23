@@ -1132,4 +1132,84 @@
     <string name="lawnchair_action_failed">Failed to trigger action</string>
 
     <string name="please_wait">Please wait…</string>
+
+    <!-- Gridfork: Wallpaper Parallax & Universal Live Wallpaper Studio -->
+    <string name="wallpaper_studio_label">Wallpaper Studio</string>
+    <string name="wallpaper_studio_subtitle">Parallax width, per-page travel, live video/GIF/panorama</string>
+    <string name="wallpaper_preview_label">Parallax preview</string>
+    <string name="wallpaper_width_readout">Width %1$.2f× (%2$d × %3$d px, safe max %4$.1f× · %5$s)</string>
+    <string name="wp_preview_caption">Showing %1$d page viewport slices (%2$s)</string>
+    <string name="wallpaper_parallax_group">Parallax &amp; scrolling</string>
+    <string name="wp_parallax_mode_label">Parallax mode</string>
+    <string name="wp_mode_standard">Standard (adaptive)</string>
+    <string name="wp_mode_fixed_step">Fixed per-page step</string>
+    <string name="wp_mode_edge_to_edge">Edge to edge</string>
+    <string name="wp_mode_center_locked">Center locked</string>
+    <string name="wp_width_multiplier_label">Wallpaper width multiplier</string>
+    <string name="wp_step_per_page_label">Per-page travel step</string>
+    <string name="wp_min_parallax_span_label">Min parallax page span</string>
+    <string name="wp_initial_x_offset_label">Initial X anchor</string>
+    <string name="wp_vertical_offset_label">Vertical Y offset</string>
+    <string name="wp_reverse_scroll_label">Reverse horizontal scroll</string>
+    <string name="wp_live_force_scroll_label">Force scroll on live wallpapers</string>
+    <string name="wp_smooth_anim_label">Smooth offset animation</string>
+    <string name="wp_effects_group">Effects &amp; dimming</string>
+    <string name="wp_dim_opacity_label">Home wallpaper dim</string>
+    <string name="wp_zoom_amount_label">Folder/drawer zoom scale</string>
+    <string name="gridfork_live_wallpaper_label">Gridfork Live Wallpaper</string>
+    <string name="gridfork_live_wallpaper_description">Play any local video (MP4/WebM/MKV), animated GIF/WebP, or wide panorama image with separate portrait &amp; landscape media.</string>
+    <string name="wp_pick_portrait_media">Portrait media</string>
+    <string name="wp_pick_landscape_media">Landscape media</string>
+    <string name="wp_not_selected">Not selected</string>
+    <string name="wp_clear_media">Clear selected media</string>
+    <string name="wp_scale_mode_label">Scale mode</string>
+    <string name="wp_scale_panorama">Panorama (scrolls with pages)</string>
+    <string name="wp_scale_crop">Center crop</string>
+    <string name="wp_scale_fit">Fit inside</string>
+    <string name="wp_scale_stretch">Stretch</string>
+    <string name="wp_playback_speed_label">Video playback speed</string>
+    <string name="wp_live_dim_label">Live wallpaper dim</string>
+    <string name="wp_live_mute_label">Mute video audio</string>
+    <string name="wp_live_pause_hidden_label">Pause when hidden</string>
+    <string name="wp_apply_live_engine">Set as live wallpaper</string>
+    <string name="wp_open_system_picker">System wallpaper picker</string>
+
+    <!-- Gridfork: Adaptive Orientation & Dual Profile -->
+    <string name="adaptive_layout_label">Adaptive orientation</string>
+    <string name="adaptive_layout_subtitle">Portrait &amp; landscape dual layouts with smooth transitions</string>
+    <string name="adaptive_layout_description">Auto-adapt or maintain independent portrait &amp; landscape layouts with zero overlap.</string>
+    <string name="orientation_policy_group">Rotation &amp; mode</string>
+    <string name="orientation_policy_label">Rotation policy</string>
+    <string name="orient_auto_rotate">Always allow auto-rotate</string>
+    <string name="orient_follow_system">Follow system setting</string>
+    <string name="orient_portrait_only">Portrait only</string>
+    <string name="orient_landscape_only">Landscape only</string>
+    <string name="adaptive_mode_label">Layout adaptation mode</string>
+    <string name="adaptive_mode_auto_transpose">Auto-transpose (smart fallback)</string>
+    <string name="adaptive_mode_dual_profile">Dual independent databases</string>
+    <string name="adaptive_mode_same">Single shared layout</string>
+    <string name="orient_transition_group">Switch animation</string>
+    <string name="orient_anim_style_label">Transition style</string>
+    <string name="orient_anim_fade_scale">Fade &amp; scale</string>
+    <string name="orient_anim_fade">Cross fade</string>
+    <string name="orient_anim_slide">Soft slide</string>
+    <string name="orient_anim_none">None</string>
+    <string name="orient_anim_duration_label">Transition duration</string>
+    <string name="landscape_profile_group">Landscape profile</string>
+    <string name="landscape_columns_label">Landscape columns</string>
+    <string name="landscape_rows_label">Landscape rows</string>
+    <string name="landscape_hotseat_label">Landscape dock slots</string>
+    <string name="landscape_icon_size_label">Landscape icon scale</string>
+    <string name="landscape_label_size_label">Landscape label scale</string>
+    <string name="dual_profile_sync_group">One-tap sync</string>
+    <string name="sync_portrait_to_landscape">Transpose Portrait → Landscape</string>
+    <string name="sync_landscape_to_portrait">Transpose Landscape → Portrait</string>
+    <string name="sync_db_subtitle">%1$d×%2$d → %3$d×%4$d</string>
+    <string name="sync_transpose_ok">Saved %1$s (%2$d items across %3$d pages)</string>
+
+    <!-- Gridfork: Home & Large Folder defaults -->
+    <string name="hide_page_indicator_label">Hide page indicator dots</string>
+    <string name="large_folder_default_inner_cols">Default inner columns</string>
+    <string name="large_folder_default_inner_rows">Default inner rows</string>
+    <string name="large_folder_corner_radius_label">Tile corner radius</string>
 </resources>

@@ -211,7 +211,17 @@ public class RotationHelper implements LauncherPrefChangeListener,
         }
 
         final int activityFlags;
-        if (mIsFixedLandscape) {
+        String policy = "SYSTEM";
+        try {
+            policy = app.lawnchair.preferences2.PreferenceCacheExtensionsKt.firstCached(
+                    app.lawnchair.preferences2.PreferenceManager2.getInstance(mActivity)
+                            .getOrientationPolicy());
+        } catch (Throwable ignored) {
+            policy = "SYSTEM";
+        }
+        if ("PORTRAIT".equals(policy)) {
+            activityFlags = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT;
+        } else if ("LANDSCAPE".equals(policy) || mIsFixedLandscape) {
             activityFlags = SCREEN_ORIENTATION_USER_LANDSCAPE;
         } else if (mStateHandlerRequest != REQUEST_NONE) {
             activityFlags = mStateHandlerRequest == REQUEST_LOCK ?
@@ -221,7 +231,8 @@ public class RotationHelper implements LauncherPrefChangeListener,
                     SCREEN_ORIENTATION_LOCKED : SCREEN_ORIENTATION_UNSPECIFIED;
         } else if (mCurrentStateRequest == REQUEST_LOCK) {
             activityFlags = SCREEN_ORIENTATION_LOCKED;
-        } else if (mIgnoreAutoRotateSettings || mCurrentStateRequest == REQUEST_ROTATE
+        } else if ("AUTO_ROTATE".equals(policy) || mIgnoreAutoRotateSettings
+                || mCurrentStateRequest == REQUEST_ROTATE
                 || mHomeRotationEnabled || mForceAllowRotationForTesting) {
             activityFlags = SCREEN_ORIENTATION_UNSPECIFIED;
         } else {

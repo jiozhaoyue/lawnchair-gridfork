@@ -14,6 +14,8 @@ import android.util.Log;
 import android.view.animation.Interpolator;
 
 import app.lawnchair.preferences.PreferenceManager;
+import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
+import app.lawnchair.preferences2.PreferenceManager2;
 import androidx.annotation.AnyThread;
 
 import com.android.app.animation.Interpolators;
@@ -45,6 +47,7 @@ public class WallpaperOffsetInterpolator {
     private int mNumScreens;
 
     private PreferenceManager prefs;
+    private PreferenceManager2 prefs2;
 
     public WallpaperOffsetInterpolator(Workspace<?> workspace) {
         mWorkspace = workspace;
@@ -53,6 +56,45 @@ public class WallpaperOffsetInterpolator {
         mIsRtl = Utilities.isRtl(workspace.getResources());
         mHandler = new OffsetHandler(workspace.getContext());
         prefs = PreferenceManager.getInstance(workspace.getContext());
+        prefs2 = PreferenceManager2.getInstance(workspace.getContext());
+    }
+
+    private int getMinParallaxPageSpan() {
+        return Math.max(2, Math.min(20,
+                PreferenceCacheExtensionsKt.firstCached(prefs2.getWallpaperMinParallaxSpan())));
+    }
+
+    private float getStepPerPage() {
+        return Math.max(0f, Math.min(2f,
+                PreferenceCacheExtensionsKt.firstCached(prefs2.getWallpaperStepPerPage())));
+    }
+
+    private float getInitialXOffset() {
+        return Utilities.boundToRange(
+                PreferenceCacheExtensionsKt.firstCached(prefs2.getWallpaperInitialXOffset()),
+                0f, 1f);
+    }
+
+    private float getVerticalOffset() {
+        return Utilities.boundToRange(
+                PreferenceCacheExtensionsKt.firstCached(prefs2.getWallpaperVerticalOffset()),
+                0f, 1f);
+    }
+
+    private boolean isReverseScroll() {
+        return PreferenceCacheExtensionsKt.firstCached(prefs2.getWallpaperReverseScroll());
+    }
+
+    private boolean isLiveForceScroll() {
+        return PreferenceCacheExtensionsKt.firstCached(prefs2.getWallpaperLiveForceScroll());
+    }
+
+    private boolean isSmoothAnimationEnabled() {
+        return PreferenceCacheExtensionsKt.firstCached(prefs2.getWallpaperSmoothAnimation());
+    }
+
+    private String getParallaxMode() {
+        return PreferenceCacheExtensionsKt.firstCached(prefs2.getWallpaperParallaxMode());
     }
 
     /**
@@ -72,61 +114,63 @@ public class WallpaperOffsetInterpolator {
      * TODO: do different behavior if it's  a live wallpaper?
      */
     private void wallpaperOffsetForScroll(int scroll, int numScrollableScreens, final int[] out) {
-        out[1] = 1;
+        final int precision = 10000;
+        out[1] = precision;
 
-        // To match the default wallpaper behavior in the system, we default to either the left
-        // or right edge on initialization
-        if (!prefs.getWallpaperScrolling().get() || mLockedToDefaultPage || numScrollableScreens <= 1) {
-            out[0] = mIsRtl ? 1 : 0;
+        String mode = getParallaxMode();
+        float anchorX = getInitialXOffset();
+        if (!prefs.getWallpaperScrolling().get() || mLockedToDefaultPage
+                || numScrollableScreens <= 1 || "CENTER_LOCKED".equals(mode)) {
+            float fixed = "CENTER_LOCKED".equals(mode) ? 0.5f : (mIsRtl ? 1f - anchorX : anchorX);
+            out[0] = Math.round(Utilities.boundToRange(fixed, 0f, 1f) * precision);
             return;
         }
 
-        // Distribute the wallpaper parallax over a minimum of MIN_PARALLAX_PAGE_SPAN workspace
-        // screens, not including the custom screen, and empty screens (if > MIN_PARALLAX_PAGE_SPAN)
-        int numScreensForWallpaperParallax = mWallpaperIsLiveWallpaper ? numScrollableScreens :
-                        Math.max(MIN_PARALLAX_PAGE_SPAN, numScrollableScreens);
+        int minSpan = getMinParallaxPageSpan();
+        int numScreensForWallpaperParallax;
+        if ("EDGE_TO_EDGE".equals(mode) || (mWallpaperIsLiveWallpaper && !isLiveForceScroll())) {
+            numScreensForWallpaperParallax = numScrollableScreens;
+        } else {
+            numScreensForWallpaperParallax = Math.max(minSpan, numScrollableScreens);
+        }
 
-        // Offset by the custom screen
-
-        // Don't confuse screens & pages in this function. In a phone UI, we often use screens &
-        // pages interchangeably. However, in a n-panels UI, where n > 1, the screen in this class
-        // means the scrollable screen. Each screen can consist of at most n panels.
-        // Each panel has at most 1 page. Take 5 pages in 2 panels UI as an example, the Workspace
-        // looks as follow:
-        //
-        // S: scrollable screen, P: page, <E>: empty
-        //   S0        S1         S2
-        // _______   _______   ________
-        // |P0|P1|   |P2|P3|   |P4|<E>|
-        // ¯¯¯¯¯¯¯   ¯¯¯¯¯¯¯   ¯¯¯¯¯¯¯¯
         int endIndex = getNumPagesExcludingEmpty() - 1;
         final int leftPageIndex = mIsRtl ? endIndex : 0;
         final int rightPageIndex = mIsRtl ? 0 : endIndex;
 
-        // Calculate the scroll range
         int leftPageScrollX = mWorkspace.getScrollForPage(leftPageIndex);
         int rightPageScrollX = mWorkspace.getScrollForPage(rightPageIndex);
         int scrollRange = rightPageScrollX - leftPageScrollX;
         if (scrollRange <= 0) {
-            out[0] = 0;
+            out[0] = Math.round(anchorX * precision);
             return;
         }
 
-        // Sometimes the left parameter of the pages is animated during a layout transition;
-        // this parameter offsets it to keep the wallpaper from animating as well
         int adjustedScroll = scroll - leftPageScrollX -
                 mWorkspace.getLayoutTransitionOffsetForPage(0);
         adjustedScroll = Utilities.boundToRange(adjustedScroll, 0, scrollRange);
-        out[1] = (numScreensForWallpaperParallax - 1) * scrollRange;
-
-        // The offset is now distributed 0..1 between the left and right pages that we care about,
-        // so we just map that between the pages that we are using for parallax
-        int rtlOffset = 0;
-        if (mIsRtl) {
-            // In RTL, the pages are right aligned, so adjust the offset from the end
-            rtlOffset = out[1] - (numScrollableScreens - 1) * scrollRange;
+        float progress = (float) adjustedScroll / (float) scrollRange; // 0..1 across active pages
+        float stepFactor = getStepPerPage();
+        float offset;
+        if ("FIXED_STEP".equals(mode)) {
+            // Fixed travel per page relative to minSpan (e.g. step=1.0 -> 1/(minSpan-1) per page).
+            float perPage = stepFactor / Math.max(1f, minSpan - 1f);
+            float travel = perPage * (numScrollableScreens - 1);
+            offset = anchorX + progress * travel;
+        } else {
+            float travel = (float) (numScrollableScreens - 1)
+                    / Math.max(1f, numScreensForWallpaperParallax - 1f);
+            travel *= stepFactor;
+            offset = anchorX + progress * travel;
         }
-        out[0] = rtlOffset + adjustedScroll * (numScrollableScreens - 1);
+        if (mIsRtl) {
+            offset = 1f - offset;
+        }
+        if (isReverseScroll()) {
+            offset = 1f - offset;
+        }
+        offset = Utilities.boundToRange(offset, 0f, 1f);
+        out[0] = Math.round(offset * precision);
     }
 
     public float wallpaperOffsetForScroll(int scroll) {
@@ -158,7 +202,7 @@ public class WallpaperOffsetInterpolator {
      */
     private int getNumPagesExcludingEmpty() {
         int numOfPages = mWorkspace.getChildCount();
-        if (numOfPages >= MIN_PARALLAX_PAGE_SPAN && mWorkspace.hasExtraEmptyScreens()) {
+        if (numOfPages >= getMinParallaxPageSpan() && mWorkspace.hasExtraEmptyScreens()) {
             return numOfPages - mWorkspace.getPanelCount();
         } else {
             return numOfPages;
@@ -172,22 +216,26 @@ public class WallpaperOffsetInterpolator {
         Message msg = Message.obtain(mHandler, MSG_UPDATE_OFFSET, sTempInt[0], sTempInt[1],
                 mWindowToken);
         if (numScreens != mNumScreens) {
-            if (mNumScreens > 0) {
-                // Don't animate if we're going from 0 screens
+            if (mNumScreens > 0 && isSmoothAnimationEnabled()) {
+                // Don't animate if we're going from 0 screens or animation disabled
                 msg.what = MSG_START_ANIMATION;
             }
             mNumScreens = numScreens;
             updateOffset();
+        }
+        if (mHandler instanceof OffsetHandler oh) {
+            oh.setVerticalOffset(getVerticalOffset());
         }
         msg.sendToTarget();
     }
 
     /** Returns the number of pages used for the wallpaper parallax. */
     public int getNumPagesForWallpaperParallax() {
-        if (mWallpaperIsLiveWallpaper) {
-            return mNumScreens;
+        String mode = getParallaxMode();
+        if ("EDGE_TO_EDGE".equals(mode) || (mWallpaperIsLiveWallpaper && !isLiveForceScroll())) {
+            return Math.max(1, mNumScreens);
         } else {
-            return Math.max(MIN_PARALLAX_PAGE_SPAN, mNumScreens);
+            return Math.max(getMinParallaxPageSpan(), mNumScreens);
         }
     }
 
@@ -240,6 +288,11 @@ public class WallpaperOffsetInterpolator {
 
         private float mFinalOffset;
         private float mOffsetX;
+        private volatile float mOffsetY = 0.5f;
+
+        void setVerticalOffset(float offsetY) {
+            mOffsetY = Utilities.boundToRange(offsetY, 0f, 1f);
+        }
 
         public OffsetHandler(Context context) {
             super(UI_HELPER_EXECUTOR.getLooper());
@@ -292,7 +345,8 @@ public class WallpaperOffsetInterpolator {
                 }
                 case MSG_SET_NUM_PARALLAX: {
                     // Set wallpaper offset steps (1 / (number of screens - 1))
-                    mOffsetX = 1.0f / (msg.arg1 - 1);
+                    int denom = Math.max(1, msg.arg1 - 1);
+                    mOffsetX = 1.0f / denom;
                     mWM.setWallpaperOffsetSteps(mOffsetX, 1.0f);
                     return;
                 }
@@ -309,7 +363,7 @@ public class WallpaperOffsetInterpolator {
 
         private void setOffsetSafely(IBinder token) {
             try {
-                mWM.setWallpaperOffsets(token, mCurrentOffset, 0.5f);
+                mWM.setWallpaperOffsets(token, mCurrentOffset, mOffsetY);
             } catch (IllegalArgumentException e) {
                 Log.e(TAG, "Error updating wallpaper offset: " + e);
             } catch (SecurityException e) {

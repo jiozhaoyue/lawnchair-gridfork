@@ -147,6 +147,20 @@
         </receiver>
 
         <service
+            android:name="app.lawnchair.wallpaper.GridforkLiveWallpaperService"
+            android:enabled="true"
+            android:exported="true"
+            android:label="@string/gridfork_live_wallpaper_label"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/gridfork_live_wallpaper" />
+        </service>
+
+        <service
             android:name="app.lawnchair.LawnchairAccessibilityService"
             android:exported="false"
             android:label="@string/derived_app_name"

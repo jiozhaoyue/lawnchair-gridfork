@@ -875,4 +875,84 @@
     <string name="folder_open_single_page">展开文件夹单页显示</string>
     <string name="folder_open_single_page_description">打开文件夹时按单页大网格展开，不强制分页</string>
     <string name="enable_cover_mode_description">点击打开首个应用，上滑打开文件夹</string>
+
+    <!-- Gridfork: Wallpaper Parallax & Universal Live Wallpaper Studio -->
+    <string name="wallpaper_studio_label">壁纸工作台</string>
+    <string name="wallpaper_studio_subtitle">视差宽度、每页位移、任意视频/GIF/全景动态壁纸</string>
+    <string name="wallpaper_preview_label">视差预览</string>
+    <string name="wallpaper_width_readout">宽度 %1$.2f×（%2$d × %3$d px，安全上限 %4$.1f× · %5$s）</string>
+    <string name="wp_preview_caption">当前示意 %1$d 个页面视口切片（%2$s）</string>
+    <string name="wallpaper_parallax_group">壁纸位移与视差</string>
+    <string name="wp_parallax_mode_label">视差模式</string>
+    <string name="wp_mode_standard">标准（自适应）</string>
+    <string name="wp_mode_fixed_step">固定每页步长</string>
+    <string name="wp_mode_edge_to_edge">满幅贴边</string>
+    <string name="wp_mode_center_locked">居中锁定</string>
+    <string name="wp_width_multiplier_label">壁纸宽度倍率</string>
+    <string name="wp_step_per_page_label">每页移动步长</string>
+    <string name="wp_min_parallax_span_label">最小视差跨页数</string>
+    <string name="wp_initial_x_offset_label">初始水平锚点 X</string>
+    <string name="wp_vertical_offset_label">垂直偏移 Y</string>
+    <string name="wp_reverse_scroll_label">反转水平滑动方向</string>
+    <string name="wp_live_force_scroll_label">强制向动态壁纸发送位移</string>
+    <string name="wp_smooth_anim_label">平滑偏移过渡动画</string>
+    <string name="wp_effects_group">景深与暗化</string>
+    <string name="wp_dim_opacity_label">桌面壁纸暗化</string>
+    <string name="wp_zoom_amount_label">文件夹/抽屉壁纸缩放</string>
+    <string name="gridfork_live_wallpaper_label">Gridfork 动态壁纸</string>
+    <string name="gridfork_live_wallpaper_description">支持任意本地视频（MP4/WebM/MKV）、GIF/动态 WebP 或超宽全景图，横竖屏可分别设置。</string>
+    <string name="wp_pick_portrait_media">竖屏媒体</string>
+    <string name="wp_pick_landscape_media">横屏媒体</string>
+    <string name="wp_not_selected">未选择</string>
+    <string name="wp_clear_media">清除已选媒体</string>
+    <string name="wp_scale_mode_label">画面适配模式</string>
+    <string name="wp_scale_panorama">全景（随翻页平移）</string>
+    <string name="wp_scale_crop">居中裁剪铺满</string>
+    <string name="wp_scale_fit">完整适应</string>
+    <string name="wp_scale_stretch">拉伸铺满</string>
+    <string name="wp_playback_speed_label">视频播放倍速</string>
+    <string name="wp_live_dim_label">动态壁纸暗化</string>
+    <string name="wp_live_mute_label">视频静音</string>
+    <string name="wp_live_pause_hidden_label">后台自动暂停</string>
+    <string name="wp_apply_live_engine">设为系统动态壁纸</string>
+    <string name="wp_open_system_picker">打开系统壁纸选择器</string>
+
+    <!-- Gridfork: Adaptive Orientation & Dual Profile -->
+    <string name="adaptive_layout_label">横竖屏自适应</string>
+    <string name="adaptive_layout_subtitle">横竖屏双套独立配置与流畅切换动画</string>
+    <string name="adaptive_layout_description">支持智能自动转置或横竖屏独立数据库兜底，零重叠无丢项。</string>
+    <string name="orientation_policy_group">旋转策略与模式</string>
+    <string name="orientation_policy_label">旋转策略</string>
+    <string name="orient_auto_rotate">强制允许自动旋转</string>
+    <string name="orient_follow_system">跟随系统设置</string>
+    <string name="orient_portrait_only">仅竖屏</string>
+    <string name="orient_landscape_only">仅横屏</string>
+    <string name="adaptive_mode_label">自适应布局模式</string>
+    <string name="adaptive_mode_auto_transpose">智能转置（兜底）</string>
+    <string name="adaptive_mode_dual_profile">横竖屏独立双库</string>
+    <string name="adaptive_mode_same">单套共享布局</string>
+    <string name="orient_transition_group">切换动画</string>
+    <string name="orient_anim_style_label">动画样式</string>
+    <string name="orient_anim_fade_scale">淡入缩放</string>
+    <string name="orient_anim_fade">交叉淡入</string>
+    <string name="orient_anim_slide">轻柔滑动</string>
+    <string name="orient_anim_none">无动画</string>
+    <string name="orient_anim_duration_label">动画时长</string>
+    <string name="landscape_profile_group">横屏参数</string>
+    <string name="landscape_columns_label">横屏列数</string>
+    <string name="landscape_rows_label">横屏行数</string>
+    <string name="landscape_hotseat_label">横屏底栏槽位</string>
+    <string name="landscape_icon_size_label">横屏图标缩放</string>
+    <string name="landscape_label_size_label">横屏文字缩放</string>
+    <string name="dual_profile_sync_group">一键转置同步</string>
+    <string name="sync_portrait_to_landscape">竖屏转置到横屏库</string>
+    <string name="sync_landscape_to_portrait">横屏转置到竖屏库</string>
+    <string name="sync_db_subtitle">%1$d×%2$d → %3$d×%4$d</string>
+    <string name="sync_transpose_ok">已生成 %1$s（%2$d 项，共 %3$d 页）</string>
+
+    <!-- Gridfork: Home & Large Folder defaults -->
+    <string name="hide_page_indicator_label">隐藏页面指示点</string>
+    <string name="large_folder_default_inner_cols">默认内部列数</string>
+    <string name="large_folder_default_inner_rows">默认内部行数</string>
+    <string name="large_folder_corner_radius_label">大文件夹圆角比例</string>
 </resources>

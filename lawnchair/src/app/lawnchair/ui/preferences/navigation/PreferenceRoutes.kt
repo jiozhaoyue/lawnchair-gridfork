@@ -156,6 +156,16 @@ data object HomeScreenPopupEditor : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/home-screen-popup-editor"
 }
 
+@Serializable
+data object WallpaperStudio : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/wallpaper-studio"
+}
+
+@Serializable
+data object AdaptiveLayoutStudio : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/adaptive-layout"
+}
+
 // Dock section routes
 @Serializable
 data object DockSearchProvider : PreferenceRoute, PreferenceDeepLink {

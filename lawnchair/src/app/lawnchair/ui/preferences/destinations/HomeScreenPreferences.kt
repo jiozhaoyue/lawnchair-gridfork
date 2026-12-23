@@ -47,7 +47,9 @@ import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.navigation.AdaptiveLayoutStudio
 import app.lawnchair.ui.preferences.navigation.HomeScreenGrid
+import app.lawnchair.ui.preferences.navigation.WallpaperStudio
 import app.lawnchair.util.collectAsStateBlocking
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherSettings
@@ -159,6 +161,11 @@ fun HomeScreenPreferences(
             )
         }
         PreferenceGroup(heading = stringResource(id = R.string.wallpaper)) {
+            NavigationActionPreference(
+                label = stringResource(id = R.string.wallpaper_studio_label),
+                destination = WallpaperStudio,
+                subtitle = stringResource(id = R.string.wallpaper_studio_subtitle),
+            )
             SwitchPreference(
                 prefs.wallpaperScrolling.getAdapter(),
                 label = stringResource(id = R.string.wallpaper_scrolling_label),
@@ -182,6 +189,15 @@ fun HomeScreenPreferences(
                 label = stringResource(id = R.string.home_screen_grid),
                 destination = HomeScreenGrid,
                 subtitle = stringResource(id = R.string.x_by_y, columns, rows),
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.adaptive_layout_label),
+                destination = AdaptiveLayoutStudio,
+                subtitle = stringResource(id = R.string.adaptive_layout_subtitle),
+            )
+            SwitchPreference(
+                adapter = prefs2.hidePageIndicator.getAdapter(),
+                label = stringResource(id = R.string.hide_page_indicator_label),
             )
             SliderPreference(
                 label = stringResource(id = R.string.horizontal_padding_label),

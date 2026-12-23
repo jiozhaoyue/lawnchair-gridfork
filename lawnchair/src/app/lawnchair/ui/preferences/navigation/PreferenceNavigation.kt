@@ -13,7 +13,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
+import app.lawnchair.adaptive.AdaptiveLayoutPreferences
 import app.lawnchair.backup.ui.CreateBackupScreen
+import app.lawnchair.wallpaper.WallpaperStudioPreferences
 import app.lawnchair.backup.ui.restoreBackupGraph
 import app.lawnchair.backup.ui.restoreNovaBackupGraph
 import app.lawnchair.preferences.BasePreferenceManager
@@ -149,6 +151,12 @@ fun PreferenceNavigation(
         composable<HomeScreenPopupEditor>(
             deepLinks = getDeepLink(HomeScreenPopupEditor),
         ) { LauncherPopupPreference() }
+        composable<WallpaperStudio>(
+            deepLinks = getDeepLink(WallpaperStudio),
+        ) { WallpaperStudioPreferences() }
+        composable<AdaptiveLayoutStudio>(
+            deepLinks = getDeepLink(AdaptiveLayoutStudio),
+        ) { AdaptiveLayoutPreferences() }
 
         composable<Dock>(
             deepLinks = getDeepLink(Dock),

@@ -28,8 +28,8 @@ class WallpaperService @Inject constructor(
 
     suspend fun saveWallpaper(wallpaperManager: WallpaperManager) {
         try {
-            val wallpaperDrawable = wallpaperManager.drawable
-            val currentBitmap = (wallpaperDrawable as BitmapDrawable).toBitmap()
+            val wallpaperDrawable = wallpaperManager.drawable as? BitmapDrawable ?: return
+            val currentBitmap = wallpaperDrawable.toBitmap()
 
             val byteArray = bitmapToByteArray(currentBitmap)
 
@@ -120,7 +120,7 @@ class WallpaperService @Inject constructor(
             storageDir.mkdirs()
         }
 
-        val imageHash = imageData.hashCode().toString()
+        val imageHash = calculateChecksum(imageData)
         val imageFile = File(storageDir, "wallpaper_$imageHash.jpg")
 
         if (!imageFile.exists()) {
@@ -132,9 +132,7 @@ class WallpaperService @Inject constructor(
         return imageFile.absolutePath
     }
 
-    override fun close() {
-        TODO("Not yet implemented")
-    }
+    override fun close() = Unit
     companion object {
         @JvmField
         val INSTANCE = DaggerSingletonObject(LauncherAppComponent::getWallpaperService)

@@ -551,6 +551,196 @@ class PreferenceManager2 @Inject constructor(
         defaultValue = true,
     )
 
+    /** Global default inner columns for newly enlarged large folders (0 = auto). */
+    val largeFolderDefaultInnerCols = preference(
+        key = intPreferencesKey(name = "large_folder_default_inner_cols"),
+        defaultValue = 3,
+    )
+
+    /** Global default inner rows for newly enlarged large folders (0 = auto). */
+    val largeFolderDefaultInnerRows = preference(
+        key = intPreferencesKey(name = "large_folder_default_inner_rows"),
+        defaultValue = 3,
+    )
+
+    /** Corner radius ratio (relative to iconSizePx) for large folder tiles. */
+    val largeFolderCornerRadiusFactor = preference(
+        key = floatPreferencesKey(name = "large_folder_corner_radius_factor"),
+        defaultValue = 0.3f,
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
+    /** Hide workspace page indicator dots. */
+    val hidePageIndicator = preference(
+        key = booleanPreferencesKey(name = "hide_page_indicator"),
+        defaultValue = false,
+        onSet = { reloadHelper.recreate() },
+    )
+
+    // --- Wallpaper Parallax & Width Studio ---
+
+    /** Mode: STANDARD | FIXED_STEP | CENTER_LOCKED | EDGE_TO_EDGE */
+    val wallpaperParallaxMode = preference(
+        key = stringPreferencesKey(name = "wallpaper_parallax_mode"),
+        defaultValue = "STANDARD",
+    )
+
+    /** Desired wallpaper width relative to display width (1.0x..8.0x, safely capped at 16384px). */
+    val wallpaperWidthMultiplier = preference(
+        key = floatPreferencesKey(name = "wallpaper_width_multiplier"),
+        defaultValue = 2.0f,
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
+    /** Travel multiplier per page (0.0..2.0, 1.0 = default). */
+    val wallpaperStepPerPage = preference(
+        key = floatPreferencesKey(name = "wallpaper_step_per_page"),
+        defaultValue = 1.0f,
+    )
+
+    /** Minimum page span across which parallax is distributed (2..20, default 4). */
+    val wallpaperMinParallaxSpan = preference(
+        key = intPreferencesKey(name = "wallpaper_min_parallax_span"),
+        defaultValue = 4,
+    )
+
+    /** Static/locked horizontal wallpaper offset (0.0 left..1.0 right). */
+    val wallpaperInitialXOffset = preference(
+        key = floatPreferencesKey(name = "wallpaper_initial_x_offset"),
+        defaultValue = 0.0f,
+    )
+
+    /** Vertical wallpaper offset (0.0 top..1.0 bottom, default 0.5 center). */
+    val wallpaperVerticalOffset = preference(
+        key = floatPreferencesKey(name = "wallpaper_vertical_offset"),
+        defaultValue = 0.5f,
+    )
+
+    /** Reverse horizontal wallpaper scroll direction. */
+    val wallpaperReverseScroll = preference(
+        key = booleanPreferencesKey(name = "wallpaper_reverse_scroll"),
+        defaultValue = false,
+    )
+
+    /** Force sending scroll offsets even when a live wallpaper is active. */
+    val wallpaperLiveForceScroll = preference(
+        key = booleanPreferencesKey(name = "wallpaper_live_force_scroll"),
+        defaultValue = true,
+    )
+
+    /** Smoothly animate wallpaper offset jumps when page count changes. */
+    val wallpaperSmoothAnimation = preference(
+        key = booleanPreferencesKey(name = "wallpaper_smooth_animation"),
+        defaultValue = true,
+    )
+
+    /** Home screen dark overlay scrim over wallpaper (0.0..0.85). */
+    val wallpaperDimOpacity = preference(
+        key = floatPreferencesKey(name = "wallpaper_dim_opacity"),
+        defaultValue = 0.0f,
+    )
+
+    /** Zoom scale applied to wallpaper during folder/drawer transitions (0.0..0.35). */
+    val wallpaperZoomAmount = preference(
+        key = floatPreferencesKey(name = "wallpaper_zoom_amount"),
+        defaultValue = 0.125f,
+    )
+
+    // --- Built-in Universal Live Wallpaper Engine ---
+
+    val liveWallpaperPortraitUri = preference(
+        key = stringPreferencesKey(name = "live_wp_portrait_uri"),
+        defaultValue = "",
+    )
+
+    val liveWallpaperLandscapeUri = preference(
+        key = stringPreferencesKey(name = "live_wp_landscape_uri"),
+        defaultValue = "",
+    )
+
+    /** Scale mode: CROP | FIT | STRETCH | PANORAMA */
+    val liveWallpaperScaleMode = preference(
+        key = stringPreferencesKey(name = "live_wp_scale_mode"),
+        defaultValue = "PANORAMA",
+    )
+
+    val liveWallpaperPlaybackSpeed = preference(
+        key = floatPreferencesKey(name = "live_wp_playback_speed"),
+        defaultValue = 1.0f,
+    )
+
+    val liveWallpaperMute = preference(
+        key = booleanPreferencesKey(name = "live_wp_mute"),
+        defaultValue = true,
+    )
+
+    val liveWallpaperDim = preference(
+        key = floatPreferencesKey(name = "live_wp_dim"),
+        defaultValue = 0.0f,
+    )
+
+    val liveWallpaperPauseOnHidden = preference(
+        key = booleanPreferencesKey(name = "live_wp_pause_on_hidden"),
+        defaultValue = true,
+    )
+
+    // --- Adaptive Orientation & Dual Portrait/Landscape Profile ---
+
+    /** Rotation policy: SYSTEM | AUTO_ROTATE | PORTRAIT | LANDSCAPE */
+    val orientationPolicy = preference(
+        key = stringPreferencesKey(name = "orientation_policy"),
+        defaultValue = "AUTO_ROTATE",
+        onSet = { reloadHelper.recreate() },
+    )
+
+    /** Layout mode: SAME | AUTO_TRANSPOSE | DUAL_PROFILE */
+    val adaptiveLayoutMode = preference(
+        key = stringPreferencesKey(name = "adaptive_layout_mode"),
+        defaultValue = "AUTO_TRANSPOSE",
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
+    /** Orientation switch animation: FADE_SCALE | FADE | SLIDE | NONE */
+    val orientationTransitionStyle = preference(
+        key = stringPreferencesKey(name = "orientation_transition_style"),
+        defaultValue = "FADE_SCALE",
+    )
+
+    val orientationTransitionDurationMs = preference(
+        key = intPreferencesKey(name = "orientation_transition_duration_ms"),
+        defaultValue = 260,
+    )
+
+    val landscapeWorkspaceColumns = preference(
+        key = intPreferencesKey(name = "landscape_workspace_columns"),
+        defaultValue = 10,
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
+    val landscapeWorkspaceRows = preference(
+        key = intPreferencesKey(name = "landscape_workspace_rows"),
+        defaultValue = 6,
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
+    val landscapeHotseatColumns = preference(
+        key = intPreferencesKey(name = "landscape_hotseat_columns"),
+        defaultValue = 10,
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
+    val landscapeIconSizeFactor = preference(
+        key = floatPreferencesKey(name = "landscape_icon_size_factor"),
+        defaultValue = 1.0f,
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
+    val landscapeLabelSizeFactor = preference(
+        key = floatPreferencesKey(name = "landscape_label_size_factor"),
+        defaultValue = 1.0f,
+        onSet = { reloadHelper.reloadGrid() },
+    )
+
     val showIconLabelsOnHomeScreenFolder = preference(
         key = booleanPreferencesKey(name = "show_icon_labels_on_home_screen_folder"),
         defaultValue = context.resources.getBoolean(R.bool.config_default_show_icon_labels_on_home_screen),
