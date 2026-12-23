@@ -162,9 +162,9 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     private float mScaleForReorderBounce = 1f;
 
     // Large folders with decoupled inner grid (e.g. 2x2 tile -> 3x3 9-grid).
-    private static final float LARGE_TILE_PADDING_FACTOR = 0.06f;
-    private static final float LARGE_ICON_SLOT_FACTOR = 0.80f;
-    private static final float LARGE_OVERFLOW_ICON_FACTOR = 0.80f;
+    private static final float LARGE_TILE_PADDING_FACTOR = 0.045f;
+    private static final float LARGE_ICON_SLOT_FACTOR = 0.88f;
+    private static final float LARGE_OVERFLOW_ICON_FACTOR = 0.86f;
     private static final float LARGE_PRESSED_SCALE = 0.88f;
     private static final float LARGE_CORNER_FACTOR = 0.3f;
     private static final int LARGE_OVERFLOW_PREVIEW_COUNT = 4;
@@ -1279,29 +1279,22 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
         float cellWidth = (width - (spanX - 1f) * dp.cellLayoutBorderSpacePx.x) / spanX;
         float cellHeight = (height - (spanY - 1f) * dp.cellLayoutBorderSpacePx.y) / spanY;
 
-        int iconSize = dp.iconSizePx;
         Paint.FontMetrics fm = mFolderName.getPaint().getFontMetrics();
         int textHeight = (int) Math.ceil(fm.bottom - fm.top);
-        int contentHeight = iconSize + dp.iconDrawablePaddingPx + textHeight;
-        int minGapPx = Math.round(3f * getResources().getDisplayMetrics().density);
-        int iconTop = dp.cellYPaddingPx >= 0
-                ? dp.cellYPaddingPx
-                : (int) Math.max(minGapPx, (cellHeight - contentHeight) / 2f);
-        int iconLeft = Math.max(minGapPx, (int) Math.max(0, (cellWidth - iconSize) / 2f));
+        int minGapPx = Math.round(4f * getResources().getDisplayMetrics().density);
+        int tileLeft = minGapPx;
+        int tileTop = minGapPx;
+        int tileRight = Math.max(tileLeft + 1, width - minGapPx);
         int maxTileBottomForLabel = height - textHeight - Math.max(0, dp.iconDrawablePaddingPx)
                 - minGapPx;
-        int tileBottom = Math.round(height - cellHeight + iconTop + iconSize);
+        int tileBottom = height - minGapPx;
         if (mInfo.container == ItemInfo.NO_ID) {
             tileBottom = Math.min(tileBottom,
                     height - 2 * textHeight - 2 * dp.iconDrawablePaddingPx);
-        } else if (mFolderName.getVisibility() == VISIBLE && maxTileBottomForLabel > iconTop) {
+        } else if (mFolderName.getVisibility() == VISIBLE && maxTileBottomForLabel > tileTop) {
             tileBottom = Math.min(tileBottom, maxTileBottomForLabel);
         }
-        int tileRight = Math.max(iconLeft + Math.min(iconSize, Math.max(1, width - 2 * minGapPx)),
-                width - iconLeft);
-        mLargeTileRect.set(iconLeft, iconTop, Math.min(width - minGapPx, tileRight),
-                Math.max(iconTop + Math.min(iconSize, Math.max(1, height - iconTop)),
-                        Math.min(height, tileBottom)));
+        mLargeTileRect.set(tileLeft, tileTop, tileRight, Math.max(tileTop + 1, tileBottom));
         int tileColor = LawnchairUtilsKt.resolveFolderPreviewColor(getContext());
         if (!mHasCachedTileColor || tileColor != mCachedTileColor) {
             mHasCachedTileColor = true;
@@ -1317,8 +1310,8 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
                 mLargeTileRect.right - pad, mLargeTileRect.bottom - pad);
         mLargeSlotWidth = mLargeViewport.width() / (float) gridCols;
         mLargeSlotHeight = mLargeViewport.height() / (float) gridRows;
-        mLargeSlotIconSize = Math.round(Math.min(
-                Math.min(mLargeSlotWidth, mLargeSlotHeight) * LARGE_ICON_SLOT_FACTOR, iconSize));
+        mLargeSlotIconSize = Math.max(1, Math.round(
+                Math.min(mLargeSlotWidth, mLargeSlotHeight) * LARGE_ICON_SLOT_FACTOR));
         clampLargeScroll();
     }
 

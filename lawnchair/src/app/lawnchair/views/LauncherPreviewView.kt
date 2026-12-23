@@ -38,6 +38,8 @@ class LauncherPreviewView(
     private var destroyed = false
 
     private var rendererView: View? = null
+    private var rendererWidth: Int = 0
+    private var rendererHeight: Int = 0
 
     private val spinner = CircularProgressIndicator(context).apply {
         val themedContext = ContextThemeWrapper(context, Themes.getActivityThemeRes(context))
@@ -55,6 +57,8 @@ class LauncherPreviewView(
     }
 
     init {
+        clipChildren = true
+        clipToPadding = true
         addView(spinner, LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { gravity = Gravity.CENTER })
         loadAsync()
     }
@@ -110,29 +114,67 @@ class LauncherPreviewView(
 
     @UiThread
     private fun configureAndAttachView(view: View) {
-        updateScale(view)
-        view.pivotX = if (layoutDirection == LAYOUT_DIRECTION_RTL) view.measuredWidth.toFloat() else 0f
+        rendererWidth = view.measuredWidth.coerceAtLeast(1)
+        rendererHeight = view.measuredHeight.coerceAtLeast(1)
+        view.pivotX = 0f
         view.pivotY = 0f
-        view.layoutParams = LayoutParams(view.measuredWidth, view.measuredHeight)
+        view.layoutParams = LayoutParams(rendererWidth, rendererHeight)
         removeView(spinner)
         rendererView = view
         addView(view)
+        updateScale(view)
+        requestLayout()
         onReadyCallbacks.executeAllAndDestroy()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        val height = MeasureSpec.getSize(heightMeasureSpec)
+        setMeasuredDimension(width, height)
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            if (child === rendererView && rendererWidth > 0 && rendererHeight > 0) {
+                child.measure(
+                    MeasureSpec.makeMeasureSpec(rendererWidth, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(rendererHeight, MeasureSpec.EXACTLY),
+                )
+            } else {
+                measureChildWithMargins(child, widthMeasureSpec, 0, heightMeasureSpec, 0)
+            }
+        }
         rendererView?.let { updateScale(it) }
     }
 
-    private fun updateScale(view: View) {
-        if (view.measuredWidth == 0 || view.measuredHeight == 0) return
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        val w = right - left
+        val h = bottom - top
+        for (i in 0 until childCount) {
+            val child = getChildAt(i)
+            if (child === rendererView && rendererWidth > 0 && rendererHeight > 0) {
+                child.layout(0, 0, rendererWidth, rendererHeight)
+                updateScale(child, w, h)
+            } else {
+                val cw = child.measuredWidth
+                val ch = child.measuredHeight
+                val cl = (w - cw) / 2
+                val ct = (h - ch) / 2
+                child.layout(cl, ct, cl + cw, ct + ch)
+            }
+        }
+    }
+
+    private fun updateScale(view: View, containerW: Int = measuredWidth, containerH: Int = measuredHeight) {
+        if (rendererWidth <= 0 || rendererHeight <= 0 || containerW <= 0 || containerH <= 0) return
 
         val scale: Float = min(
-            measuredWidth / view.measuredWidth.toFloat(),
-            measuredHeight / view.measuredHeight.toFloat(),
+            containerW.toFloat() / rendererWidth.toFloat(),
+            containerH.toFloat() / rendererHeight.toFloat(),
         )
+        view.pivotX = 0f
+        view.pivotY = 0f
         view.scaleX = scale
         view.scaleY = scale
+        view.translationX = (containerW - rendererWidth * scale) / 2f
+        view.translationY = (containerH - rendererHeight * scale) / 2f
     }
 }

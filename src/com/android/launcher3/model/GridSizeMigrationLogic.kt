@@ -530,10 +530,17 @@ class GridSizeMigrationLogic {
                 occupied.markCells(entry, true)
             }
         }
+        val preserveLargeFolderSpan = PreferenceManager2.getInstance(context)
+            .preserveLargeFolderSpanOnGridChange.firstCached()
         val iterator = itemsToPlace.mRemainingItemsToPlace.iterator()
         while (iterator.hasNext()) {
             val entry = iterator.next()
-            if (entry.minSpanX > trgX || entry.minSpanY > trgY) {
+            val keepFolderSpan = preserveLargeFolderSpan &&
+                entry.itemType == LauncherSettings.Favorites.ITEM_TYPE_FOLDER &&
+                (entry.spanX > 1 || entry.spanY > 1)
+            val effectiveMinX = if (keepFolderSpan) minOf(entry.spanX, trgX) else entry.minSpanX
+            val effectiveMinY = if (keepFolderSpan) minOf(entry.spanY, trgY) else entry.minSpanY
+            if (effectiveMinX > trgX || effectiveMinY > trgY) {
                 iterator.remove()
                 continue
             }
@@ -554,7 +561,7 @@ class GridSizeMigrationLogic {
                     continue
                 }
             }
-            findPlacementForEntry(entry, next.x, next.y, trg, occupied)?.let {
+            findPlacementForEntry(entry, next.x, next.y, trg, occupied, keepFolderSpan)?.let {
                 entry.screenId = screenId
                 entry.cellX = it.cellX
                 entry.cellY = it.cellY
@@ -582,12 +589,25 @@ class GridSizeMigrationLogic {
         startPosY: Int,
         trg: Point,
         occupied: GridOccupancy,
+        preserveExactSpan: Boolean = false,
     ): CellAndSpan? {
+        val prefSpanX = minOf(entry.spanX.coerceAtLeast(1), trg.x)
+        val prefSpanY = minOf(entry.spanY.coerceAtLeast(1), trg.y)
         var newStartPosX = startPosX
         for (y in startPosY until trg.y) {
             for (x in newStartPosX until trg.x) {
+                if (occupied.isRegionVacant(x, y, prefSpanX, prefSpanY)) {
+                    return CellAndSpan(x, y, prefSpanX, prefSpanY)
+                }
+            }
+            newStartPosX = 0
+        }
+        if (preserveExactSpan) return null
+        newStartPosX = startPosX
+        for (y in startPosY until trg.y) {
+            for (x in newStartPosX until trg.x) {
                 if (occupied.isRegionVacant(x, y, entry.minSpanX, entry.minSpanY)) {
-                    return (CellAndSpan(x, y, entry.minSpanX, entry.minSpanY))
+                    return CellAndSpan(x, y, entry.minSpanX, entry.minSpanY)
                 }
             }
             newStartPosX = 0

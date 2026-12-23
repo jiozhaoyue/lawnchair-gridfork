@@ -570,6 +570,12 @@ class PreferenceManager2 @Inject constructor(
         onSet = { reloadHelper.reloadGrid() },
     )
 
+    /** Keep large folder span (e.g. 2x2) and overflow to new pages on grid/orientation change instead of shrinking to 1x1. */
+    val preserveLargeFolderSpanOnGridChange = preference(
+        key = booleanPreferencesKey(name = "preserve_large_folder_span_on_grid_change"),
+        defaultValue = true,
+    )
+
     /** Hide workspace page indicator dots. */
     val hidePageIndicator = preference(
         key = booleanPreferencesKey(name = "hide_page_indicator"),

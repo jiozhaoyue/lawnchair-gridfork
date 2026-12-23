@@ -35,10 +35,12 @@ import app.lawnchair.DeviceProfileOverrides
 import app.lawnchair.preferences.asPreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
+import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.components.GridOverridesPreview
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
+import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
@@ -59,6 +61,7 @@ fun HomeScreenGridPreferences(
     ) {
         val controlsScrollState = rememberScrollState()
         val prefs = preferenceManager()
+        val prefs2 = preferenceManager2()
         val columnsAdapter = prefs.workspaceColumns.getAdapter()
         val rowsAdapter = prefs.workspaceRows.getAdapter()
         val hotseatColumnsAdapter = prefs.hotseatColumns.getAdapter()
@@ -205,6 +208,11 @@ fun HomeScreenGridPreferences(
                                     adapter = hotseatColumns.asPreferenceAdapter(),
                                     step = 1,
                                     valueRange = 3..maxGridSize,
+                                )
+                                SwitchPreference(
+                                    adapter = prefs2.preserveLargeFolderSpanOnGridChange.getAdapter(),
+                                    label = stringResource(id = R.string.preserve_large_folder_span_label),
+                                    description = stringResource(id = R.string.preserve_large_folder_span_description),
                                 )
                             }
                         }

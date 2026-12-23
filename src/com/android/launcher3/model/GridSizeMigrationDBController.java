@@ -438,7 +438,7 @@ public class GridSizeMigrationDBController {
         for (int y = next.y; y < trg.y; y++) {
             for (int x = next.x; x < trg.x; x++) {
                 boolean fits = occupied.isRegionVacant(x, y, entry.spanX, entry.spanY);
-                boolean minFits = occupied.isRegionVacant(x, y, entry.minSpanX,
+                boolean minFits = !fits && occupied.isRegionVacant(x, y, entry.minSpanX,
                         entry.minSpanY);
                 if (minFits) {
                     entry.spanX = entry.minSpanX;
@@ -542,6 +542,13 @@ public class GridSizeMigrationDBController {
                             int total = getFolderItemsCount(entry);
                             if (total == 0) {
                                 throw new Exception("Folder is empty");
+                            }
+                            if (app.lawnchair.preferences2.PreferenceCacheExtensionsKt.firstCached(
+                                    app.lawnchair.preferences2.PreferenceManager2.Companion
+                                            .getInstance(mContext)
+                                            .getPreserveLargeFolderSpanOnGridChange())) {
+                                entry.minSpanX = Math.max(1, entry.spanX);
+                                entry.minSpanY = Math.max(1, entry.spanY);
                             }
                             break;
                         }

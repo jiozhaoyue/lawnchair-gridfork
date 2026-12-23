@@ -342,10 +342,60 @@ public class LauncherPreviewRenderer extends BaseContext
     public void bindCompleteModel(@NonNull WorkspaceData itemIdMap, boolean isBindingSync) {
         getAllLayouts().forEach(CellLayout::removeAllViews);
 
-        // Separate the items that are on the current screen, and the other remaining items.
+        // Separate the items that are on the current screen, and fit them cleanly into the
+        // preview grid bounds without mutating live LauncherModel ItemInfo objects.
+        CellLayout previewScreen = mWorkspaceScreens.get(FIRST_SCREEN_ID);
+        int previewCols = previewScreen != null ? previewScreen.getCountX() : mIdp.numColumns;
+        int previewRows = previewScreen != null ? previewScreen.getCountY() : mIdp.numRows;
+        boolean hasQsb = PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getEnableSmartspace());
+        com.android.launcher3.util.GridOccupancy previewOcc =
+                new com.android.launcher3.util.GridOccupancy(previewCols, previewRows);
+        if (hasQsb && previewRows > 0) {
+            previewOcc.markCells(0, 0, previewCols, 1, true);
+        }
         itemIdMap.stream()
                 .filter(currentScreenContentFilter(IntSet.wrap(mWorkspaceScreens.keySet())))
-                .forEach(this::inflateAndAdd);
+                .forEach(info -> {
+                    if (info.container == LauncherSettings.Favorites.CONTAINER_DESKTOP) {
+                        int sx = Math.max(1, Math.min(info.spanX, previewCols));
+                        int sy = Math.max(1, Math.min(info.spanY, previewRows));
+                        int cx = info.cellX;
+                        int cy = info.cellY;
+                        boolean fits = cx >= 0 && cy >= 0
+                                && cx + sx <= previewCols && cy + sy <= previewRows
+                                && previewOcc.isRegionVacant(cx, cy, sx, sy);
+                        if (!fits) {
+                            int[] vacant = new int[2];
+                            if (previewOcc.findVacantCell(vacant, sx, sy)) {
+                                cx = vacant[0];
+                                cy = vacant[1];
+                                fits = true;
+                            }
+                        }
+                        if (!fits) {
+                            return;
+                        }
+                        previewOcc.markCells(cx, cy, sx, sy, true);
+                        int origX = info.cellX;
+                        int origY = info.cellY;
+                        int origSX = info.spanX;
+                        int origSY = info.spanY;
+                        info.cellX = cx;
+                        info.cellY = cy;
+                        info.spanX = sx;
+                        info.spanY = sy;
+                        try {
+                            inflateAndAdd(info);
+                        } finally {
+                            info.cellX = origX;
+                            info.cellY = origY;
+                            info.spanX = origSX;
+                            info.spanY = origSY;
+                        }
+                    } else {
+                        inflateAndAdd(info);
+                    }
+                });
         populateHotseatPredictions(itemIdMap);
 
         // Add first page QSB

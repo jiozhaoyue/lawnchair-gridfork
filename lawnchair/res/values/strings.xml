@@ -1212,4 +1212,10 @@
     <string name="large_folder_default_inner_cols">Default inner columns</string>
     <string name="large_folder_default_inner_rows">Default inner rows</string>
     <string name="large_folder_corner_radius_label">Tile corner radius</string>
+    <string name="preserve_large_folder_span_label">Preserve large folder size on grid change</string>
+    <string name="preserve_large_folder_span_description">Keep large folders at their original span (e.g. 2×2) and overflow to new pages when changing grid or orientation instead of shrinking to 1×1</string>
+    <string name="large_folder_drag_resize">Drag to resize</string>
+    <string name="large_folder_quick_toggle_scroll">Enable inner scroll</string>
+    <string name="large_folder_quick_toggle_fixed">Switch to fixed 9-grid</string>
+    <string name="folder_sort_by_name">Sort apps A–Z</string>
 </resources>

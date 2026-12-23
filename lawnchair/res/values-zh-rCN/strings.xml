@@ -955,4 +955,10 @@
     <string name="large_folder_default_inner_cols">默认内部列数</string>
     <string name="large_folder_default_inner_rows">默认内部行数</string>
     <string name="large_folder_corner_radius_label">大文件夹圆角比例</string>
+    <string name="preserve_large_folder_span_label">网格变更时保留大文件夹尺寸</string>
+    <string name="preserve_large_folder_span_description">调整网格或响应式切换布局时保持大文件夹原有格数（如 2×2）并自动顺延至新页面；关闭则允许压缩为 1×1</string>
+    <string name="large_folder_drag_resize">拖拽调整大小</string>
+    <string name="large_folder_quick_toggle_scroll">切换为内网格滑动</string>
+    <string name="large_folder_quick_toggle_fixed">切换为固定九宫格</string>
+    <string name="folder_sort_by_name">按名称排序应用</string>
 </resources>
