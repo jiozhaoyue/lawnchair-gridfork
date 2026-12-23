@@ -629,6 +629,7 @@ class LawnchairLauncher : QuickstepLauncher() {
                         .withLayer()
                         .start()
                 }
+
                 "SLIDE" -> {
                     val shift = 32f * resources.displayMetrics.density
                     view.alpha = 0.2f
@@ -641,6 +642,7 @@ class LawnchairLauncher : QuickstepLauncher() {
                         .withLayer()
                         .start()
                 }
+
                 else -> {
                     // FADE_SCALE (default)
                     view.alpha = 0.15f

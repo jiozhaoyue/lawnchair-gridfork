@@ -15,7 +15,6 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import app.lawnchair.adaptive.AdaptiveLayoutPreferences
 import app.lawnchair.backup.ui.CreateBackupScreen
-import app.lawnchair.wallpaper.WallpaperStudioPreferences
 import app.lawnchair.backup.ui.restoreBackupGraph
 import app.lawnchair.backup.ui.restoreNovaBackupGraph
 import app.lawnchair.preferences.BasePreferenceManager
@@ -59,6 +58,7 @@ import app.lawnchair.ui.preferences.destinations.SmartspacePreferences
 import app.lawnchair.ui.preferences.destinations.icons.AdvancedIconPreferences
 import app.lawnchair.ui.preferences.destinations.icons.IconPackPreferences
 import app.lawnchair.ui.preferences.destinations.icons.ThemedIconsPreferences
+import app.lawnchair.wallpaper.WallpaperStudioPreferences
 import com.android.launcher3.util.ComponentKey
 import soup.compose.material.motion.animation.materialSharedAxisXIn
 import soup.compose.material.motion.animation.materialSharedAxisXOut

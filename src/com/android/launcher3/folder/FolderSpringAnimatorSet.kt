@@ -29,6 +29,8 @@ import android.view.View
 import androidx.dynamicanimation.animation.DynamicAnimation.MIN_VISIBLE_CHANGE_ALPHA
 import androidx.dynamicanimation.animation.DynamicAnimation.MIN_VISIBLE_CHANGE_PIXELS
 import androidx.dynamicanimation.animation.DynamicAnimation.MIN_VISIBLE_CHANGE_SCALE
+import app.lawnchair.preferences2.PreferenceManager2
+import app.lawnchair.preferences2.firstCached
 import com.android.launcher3.BubbleTextView
 import com.android.launcher3.LauncherAnimUtils
 import com.android.launcher3.LauncherAnimUtils.HOTSEAT_SCALE_PROPERTY_FACTORY
@@ -292,13 +294,10 @@ class FolderSpringAnimatorSet(val animatorSet: AnimatorSet) {
             isOpening: Boolean,
             property: MultiPropertyFactory<*>.MultiProperty,
         ) {
-            val prefs2 = app.lawnchair.preferences2.PreferenceManager2.getInstance(context)
-            val depthEnabled = app.lawnchair.preferences2.PreferenceCacheExtensionsKt
-                .firstCached(prefs2.wallpaperDepthEffect)
+            val prefs2 = PreferenceManager2.getInstance(context)
+            val depthEnabled = prefs2.wallpaperDepthEffect.firstCached()
             val zoomAmount = if (depthEnabled) {
-                app.lawnchair.preferences2.PreferenceCacheExtensionsKt
-                    .firstCached(prefs2.wallpaperZoomAmount)
-                    .coerceIn(0f, 0.35f)
+                prefs2.wallpaperZoomAmount.firstCached().coerceIn(0f, 0.35f)
             } else {
                 0f
             }

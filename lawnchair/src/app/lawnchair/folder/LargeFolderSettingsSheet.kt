@@ -137,7 +137,7 @@ fun LargeFolderSettingsSheet(
                         FilterChip(
                             selected = innerCols == c && innerRows == r,
                             onClick = { applyInnerGrid(c, r) },
-                            label = { Text(text = "${c}×$r") },
+                            label = { Text(text = "$c×$r") },
                         )
                     }
                 }
