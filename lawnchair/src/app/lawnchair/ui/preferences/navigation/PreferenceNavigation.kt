@@ -15,11 +15,11 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import app.lawnchair.adaptive.AdaptiveLayoutPreferences
 import app.lawnchair.backup.ui.CreateBackupScreen
-import app.lawnchair.snapshot.ui.LayoutSnapshotsScreen
 import app.lawnchair.backup.ui.restoreBackupGraph
 import app.lawnchair.backup.ui.restoreNovaBackupGraph
 import app.lawnchair.preferences.BasePreferenceManager
 import app.lawnchair.preferences.preferenceManager
+import app.lawnchair.snapshot.ui.LayoutSnapshotsScreen
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.about.About
 import app.lawnchair.ui.preferences.about.acknowledgements.Acknowledgements

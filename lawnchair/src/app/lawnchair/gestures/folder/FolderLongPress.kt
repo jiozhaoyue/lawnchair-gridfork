@@ -126,7 +126,7 @@ object FolderLongPress {
         }
 
         // 5. 1-tap sort folder apps alphabetically
-        if (folderInfo.contents.size > 1) {
+        if (folderInfo.getContents().size > 1) {
             options += OptionsPopupView.OptionItem(
                 launcher,
                 R.string.folder_sort_by_name,
@@ -134,17 +134,17 @@ object FolderLongPress {
                 StatsLogManager.LauncherEvent.IGNORE,
             ) {
                 AbstractFloatingView.closeAllOpenViews(launcher)
-                val sorted = folderInfo.contents.sortedBy {
+                val sorted = folderInfo.getContents().sortedBy {
                     (it.title?.toString() ?: "").lowercase()
                 }
                 sorted.forEachIndexed { index, item ->
                     item.rank = index
                     launcher.modelWriter.updateItemInDatabase(item)
                 }
-                folderInfo.contents.clear()
-                folderInfo.contents.addAll(sorted)
+                folderInfo.getContents().clear()
+                folderInfo.getContents().addAll(sorted)
                 folderIcon.onLargeFolderSpanChanged()
-                folderIcon.updatePreviewItems(false)
+                folderIcon.onItemsChanged(false)
                 true
             }
         }

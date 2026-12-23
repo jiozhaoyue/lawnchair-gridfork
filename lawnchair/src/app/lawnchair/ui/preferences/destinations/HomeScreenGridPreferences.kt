@@ -228,7 +228,7 @@ fun HomeScreenGridPreferences(
                         scope.launch {
                             LayoutSnapshotManager.captureAutoSnapshotIfEnabled(
                                 context = context,
-                                reason = "网格变更前 ${originalColumns}×${originalRows} → ${columns.intValue}×${rows.intValue}",
+                                reason = "网格变更前 $originalColumns×$originalRows → ${columns.intValue}×${rows.intValue}",
                             )
                             prefs.batchEdit {
                                 columnsAdapter.onChange(columns.intValue)
