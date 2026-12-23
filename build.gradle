@@ -227,7 +227,7 @@ android {
 
         debug {
             applicationIdSuffix ".debug"
-            resValue("string", "derived_app_name", "Lawnchair (Debug)")
+            resValue("string", "derived_app_name", "Lawnchair Grid (Debug)")
 
             manifestPlaceholders.quickstepMinSdk = "0"
             manifestPlaceholders.quickstepMaxSdk = "100000"
@@ -236,7 +236,7 @@ android {
         }
 
         release {
-            resValue("string", "derived_app_name", "Lawnchair")
+            resValue("string", "derived_app_name", "Lawnchair Grid")
             minifyEnabled true
             shrinkResources true
             pseudoLocalesEnabled false
@@ -272,7 +272,7 @@ android {
         }
 
         nightly {
-            applicationId 'app.lawnchair.nightly'
+            applicationId 'app.lawnchair.gridfork'
             dimension "channel"
         }
 
