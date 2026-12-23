@@ -407,6 +407,20 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
      * So we always align left if there is enough horizontal space
      * and align above if there is enough vertical space.
      */
+    public void reorientAfterContentChange() {
+        if (!mIsOpen || getParent() == null) {
+            return;
+        }
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) getLayoutParams();
+        if (lp != null) {
+            lp.gravity = Gravity.TOP;
+            lp.topMargin = 0;
+            lp.bottomMargin = 0;
+        }
+        orientAboutObject();
+        requestLayout();
+    }
+
     protected void orientAboutObject() {
         orientAboutObject(true /* allowAlignLeft */, true /* allowAlignRight */);
     }
@@ -526,6 +540,32 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
             arrowLp.gravity = lp.gravity = Gravity.TOP;
             lp.topMargin = y + insets.top;
             arrowLp.topMargin = lp.topMargin - insets.top - arrowLp.height - mArrowOffsetVertical;
+        }
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+        if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.AT_MOST) {
+            int maxAllowed = MeasureSpec.getSize(heightMeasureSpec);
+            int contentHeight = getPaddingTop() + getPaddingBottom();
+            for (int i = 0; i < getChildCount(); i++) {
+                View child = getChildAt(i);
+                if (child.getVisibility() != GONE) {
+                    MarginLayoutParams mlp = (MarginLayoutParams) child.getLayoutParams();
+                    contentHeight += child.getMeasuredHeight() + mlp.topMargin + mlp.bottomMargin;
+                }
+            }
+            if (contentHeight > maxAllowed && getLayoutParams() instanceof FrameLayout.LayoutParams) {
+                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) getLayoutParams();
+                if (lp.topMargin != 0 || lp.bottomMargin != 0) {
+                    lp.gravity = Gravity.TOP;
+                    lp.topMargin = 0;
+                    lp.bottomMargin = 0;
+                    mGravity |= Gravity.CENTER_VERTICAL;
+                    post(this::requestLayout);
+                }
+            }
         }
     }
 

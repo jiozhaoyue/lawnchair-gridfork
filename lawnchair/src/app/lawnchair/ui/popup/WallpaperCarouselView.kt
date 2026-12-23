@@ -24,6 +24,7 @@ import app.lawnchair.util.decodeSampledBitmapFromFile
 import app.lawnchair.util.observeOnce
 import app.lawnchair.views.component.IconFrame
 import com.android.launcher3.R
+import com.android.launcher3.popup.ArrowPopup
 import com.android.launcher3.util.Themes
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -61,6 +62,9 @@ class WallpaperCarouselView @JvmOverloads constructor(
             visibility = if (wallpapers.isEmpty()) GONE else VISIBLE
             loadingView.visibility = if (wallpapers.isEmpty()) GONE else VISIBLE
             if (wallpapers.isNotEmpty()) displayWallpapers(wallpapers)
+            post {
+                (parent?.parent as? ArrowPopup<*>)?.reorientAfterContentChange()
+            }
         }
     }
 
