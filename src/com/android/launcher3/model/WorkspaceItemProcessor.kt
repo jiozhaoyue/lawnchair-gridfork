@@ -522,6 +522,17 @@ class WorkspaceItemProcessor(
         collection.spanY = 1
         if (collection is FolderInfo) {
             collection.options = c.options
+            if (collection.hasOption(FolderInfo.FLAG_LARGE_FOLDER) &&
+                collection.container == Favorites.CONTAINER_DESKTOP
+            ) {
+                val spanX = c.spanX
+                val spanY = c.spanY
+                val range = 1..FolderInfo.LARGE_FOLDER_MAX_SPAN
+                if (spanX in range && spanY in range && (spanX > 1 || spanY > 1)) {
+                    collection.spanX = spanX
+                    collection.spanY = spanY
+                }
+            }
         } else {
             // An app pair may be inside another folder, so it needs to preserve rank information.
             collection.rank = c.rank
@@ -688,6 +699,7 @@ class WorkspaceItemProcessor(
 
             itemInfo.getContents().sortWith(Folder.ITEM_POS_COMPARATOR)
             verifiers.forEach { it.setFolderInfo(itemInfo) }
+            val isLargeFolder = itemInfo.isLargeFolder
 
             // Update ranks here to ensure there are no gaps caused by removed folder items.
             // Ranks are the source of truth for folder items, so cellX and cellY can be
@@ -698,7 +710,7 @@ class WorkspaceItemProcessor(
                     info is WorkspaceItemInfo &&
                         info.matchingLookupFlag.isVisuallyLessThan(Favorites.DESKTOP_ICON_FLAG) &&
                         info.itemType == Favorites.ITEM_TYPE_APPLICATION &&
-                        verifiers.any { it.isItemInPreview(info.rank) }
+                        (isLargeFolder || verifiers.any { it.isItemInPreview(info.rank) })
                 ) {
                     iconCache.getTitleAndIcon(info, Favorites.DESKTOP_ICON_FLAG)
                 }

@@ -617,6 +617,20 @@ public class LoaderCursor extends CursorWrapper {
      * check & update map of what's occupied; used to discard overlapping/invalid items
      */
     protected boolean checkItemPlacement(ItemInfo item) {
+        if (checkItemPlacementInternal(item)) {
+            return true;
+        }
+        if (item instanceof FolderInfo folderInfo && (item.spanX > 1 || item.spanY > 1)) {
+            Log.w(TAG, "Large folder doesn't fit, shrinking to 1x1: " + item);
+            item.spanX = 1;
+            item.spanY = 1;
+            folderInfo.options &= ~FolderInfo.FLAG_LARGE_FOLDER;
+            return checkItemPlacementInternal(item);
+        }
+        return false;
+    }
+
+    private boolean checkItemPlacementInternal(ItemInfo item) {
         int containerIndex = item.screenId;
         if (item.container == Favorites.CONTAINER_HOTSEAT) {
             final GridOccupancy hotseatOccupancy =

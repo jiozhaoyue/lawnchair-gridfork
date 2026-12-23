@@ -58,6 +58,72 @@ public class FolderInfo extends CollectionInfo {
 
     public static final int FLAG_MANUAL_FOLDER_NAME = 0x00000008;
 
+    /** Folder is shown as a large folder spanning {@link #spanX} x {@link #spanY} cells. */
+    public static final int FLAG_LARGE_FOLDER = 0x00000100;
+
+    /** Large folder scrolls inside its tile instead of showing an overflow slot. */
+    public static final int FLAG_LARGE_FOLDER_SCROLL = 0x00000200;
+
+    /** Scrolling large folder scrolls horizontally (page by page). */
+    public static final int FLAG_LARGE_FOLDER_SCROLL_HORIZONTAL = 0x00000400;
+
+    /** Scrolling large folder hides its scroll bar. */
+    public static final int FLAG_LARGE_FOLDER_HIDE_SCROLL_BAR = 0x00000800;
+
+    /** Largest supported span or inner grid axis for a large folder. */
+    public static final int LARGE_FOLDER_MAX_SPAN = 5;
+
+    /** Optional decoupled inner grid encoded in options bits [12..15] (cols) and [16..19] (rows). */
+    private static final int LARGE_FOLDER_GRID_COLS_SHIFT = 12;
+    private static final int LARGE_FOLDER_GRID_ROWS_SHIFT = 16;
+    private static final int LARGE_FOLDER_GRID_MASK = 0x0000000F;
+
+    /** Returns true if this folder is currently displayed as a large folder. */
+    public boolean isLargeFolder() {
+        return hasOption(FLAG_LARGE_FOLDER) && (spanX > 1 || spanY > 1);
+    }
+
+    /**
+     * Inner grid column count, decoupled from desktop tile {@link #spanX}.
+     * Defaults to 3 for 2x2 tiles (3x3 9-grid) when no explicit override is encoded in options.
+     */
+    public int getLargeFolderColumns() {
+        int raw = (options >>> LARGE_FOLDER_GRID_COLS_SHIFT) & LARGE_FOLDER_GRID_MASK;
+        if (raw >= 1 && raw <= LARGE_FOLDER_MAX_SPAN) {
+            return raw;
+        }
+        if (spanX == 2 && spanY == 2) {
+            return 3;
+        }
+        return Math.max(1, spanX);
+    }
+
+    /**
+     * Inner grid row count, decoupled from desktop tile {@link #spanY}.
+     * Defaults to 3 for 2x2 tiles (3x3 9-grid) when no explicit override is encoded in options.
+     */
+    public int getLargeFolderRows() {
+        int raw = (options >>> LARGE_FOLDER_GRID_ROWS_SHIFT) & LARGE_FOLDER_GRID_MASK;
+        if (raw >= 1 && raw <= LARGE_FOLDER_MAX_SPAN) {
+            return raw;
+        }
+        if (spanX == 2 && spanY == 2) {
+            return 3;
+        }
+        return Math.max(1, spanY);
+    }
+
+    /** Stores an explicit decoupled inner grid in {@link #options} without DB schema changes. */
+    public void setLargeFolderGrid(int cols, int rows) {
+        int clampedCols = Math.max(0, Math.min(LARGE_FOLDER_MAX_SPAN, cols));
+        int clampedRows = Math.max(0, Math.min(LARGE_FOLDER_MAX_SPAN, rows));
+        int clearMask = (LARGE_FOLDER_GRID_MASK << LARGE_FOLDER_GRID_COLS_SHIFT)
+                | (LARGE_FOLDER_GRID_MASK << LARGE_FOLDER_GRID_ROWS_SHIFT);
+        options = (options & ~clearMask)
+                | (clampedCols << LARGE_FOLDER_GRID_COLS_SHIFT)
+                | (clampedRows << LARGE_FOLDER_GRID_ROWS_SHIFT);
+    }
+
     /**
      * Lawnchair: Folder displays as its first app's icon and launches that app directly on tap;
      * swiping up still opens the folder. See {@code app.lawnchair.folder.FolderCoverMode}.

@@ -893,6 +893,11 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         animatorSet.addListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationStart(Animator animation) {
+                if (mFolderIcon.isLargeFolderMode()) {
+                    mFolderIcon.clearLargeFolderLaunchState();
+                    mFolderIcon.setIconVisible(false);
+                    return;
+                }
                 mFolderIcon.setIconVisible(false);
                 mFolderIcon.drawLeaveBehindIfExists();
             }
@@ -978,6 +983,9 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
     }
 
     private FolderAnimationCreator getFolderAnimationManager() {
+        if (mFolderIcon != null && mFolderIcon.isLargeFolderMode()) {
+            return new LargeFolderAnimationManager(this);
+        }
         boolean shouldUseSpringMotion = Flags.enableLauncherIconShapes()
                 && Flags.enableExpressiveFolderExpansion();
         if (shouldUseSpringMotion) {
