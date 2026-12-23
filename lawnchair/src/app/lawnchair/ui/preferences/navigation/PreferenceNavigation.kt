@@ -15,6 +15,7 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import app.lawnchair.adaptive.AdaptiveLayoutPreferences
 import app.lawnchair.backup.ui.CreateBackupScreen
+import app.lawnchair.snapshot.ui.LayoutSnapshotsScreen
 import app.lawnchair.backup.ui.restoreBackupGraph
 import app.lawnchair.backup.ui.restoreNovaBackupGraph
 import app.lawnchair.preferences.BasePreferenceManager
@@ -256,6 +257,9 @@ fun PreferenceNavigation(
         composable<CreateBackup>(
             deepLinks = getDeepLink(CreateBackup),
         ) { CreateBackupScreen(viewModel()) }
+        composable<LayoutSnapshots>(
+            deepLinks = getDeepLink(LayoutSnapshots),
+        ) { LayoutSnapshotsScreen() }
 
         restoreBackupGraph()
         restoreNovaBackupGraph()

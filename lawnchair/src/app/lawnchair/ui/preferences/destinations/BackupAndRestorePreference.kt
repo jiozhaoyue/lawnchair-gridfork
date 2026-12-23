@@ -11,6 +11,7 @@ import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.CreateBackup
+import app.lawnchair.ui.preferences.navigation.LayoutSnapshots
 import com.android.launcher3.R
 
 @Composable
@@ -22,6 +23,13 @@ fun BackupAndRestorePreference(
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        PreferenceGroup {
+            NavigationActionPreference(
+                label = stringResource(R.string.layout_snapshots_label),
+                subtitle = stringResource(R.string.layout_snapshots_description),
+                destination = LayoutSnapshots,
+            )
+        }
         PreferenceGroup {
             NavigationActionPreference(
                 label = stringResource(R.string.create_backup),

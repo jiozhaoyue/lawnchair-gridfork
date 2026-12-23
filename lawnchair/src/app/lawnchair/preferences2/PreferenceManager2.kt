@@ -576,6 +576,11 @@ class PreferenceManager2 @Inject constructor(
         defaultValue = true,
     )
 
+    val autoLayoutSnapshot = preference(
+        key = booleanPreferencesKey(name = "auto_layout_snapshot"),
+        defaultValue = true,
+    )
+
     /** Hide workspace page indicator dots. */
     val hidePageIndicator = preference(
         key = booleanPreferencesKey(name = "hide_page_indicator"),

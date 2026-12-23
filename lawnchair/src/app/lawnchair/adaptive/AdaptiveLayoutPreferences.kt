@@ -31,6 +31,7 @@ import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SliderPreference
+import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
@@ -98,6 +99,11 @@ fun AdaptiveLayoutPreferences(
         }
 
         PreferenceGroup(heading = stringResource(id = R.string.orient_transition_group)) {
+            SwitchPreference(
+                adapter = prefs2.preserveLargeFolderSpanOnGridChange.getAdapter(),
+                label = stringResource(id = R.string.preserve_large_folder_span_label),
+                description = stringResource(id = R.string.preserve_large_folder_span_description),
+            )
             ListPreference(
                 adapter = transitionStyleAdapter,
                 entries = listOf(

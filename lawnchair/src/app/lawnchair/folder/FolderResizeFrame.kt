@@ -17,7 +17,6 @@
 package app.lawnchair.folder
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -199,6 +198,7 @@ class FolderResizeFrame(
                 }
                 return true
             }
+
             MotionEvent.ACTION_MOVE -> {
                 if (activeEdge == EDGE_NONE) return true
                 val dx = ev.x - downX
@@ -219,6 +219,7 @@ class FolderResizeFrame(
                             baseRect.bottom,
                         )
                     }
+
                     EDGE_LEFT -> {
                         val deltaCells = (-dx / cellStepX).roundToInt()
                         targetSpanX = (origSpanX + deltaCells).coerceIn(1, maxSpan.x)
@@ -229,6 +230,7 @@ class FolderResizeFrame(
                             baseRect.bottom,
                         )
                     }
+
                     EDGE_BOTTOM -> {
                         val deltaCells = (dy / cellStepY).roundToInt()
                         targetSpanY = (origSpanY + deltaCells).coerceIn(1, maxSpan.y)
@@ -239,6 +241,7 @@ class FolderResizeFrame(
                             baseRect.top + targetSpanY * cellStepY,
                         )
                     }
+
                     EDGE_TOP -> {
                         val deltaCells = (-dy / cellStepY).roundToInt()
                         targetSpanY = (origSpanY + deltaCells).coerceIn(1, maxSpan.y)
@@ -255,6 +258,7 @@ class FolderResizeFrame(
                 invalidate()
                 return true
             }
+
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 if (activeEdge != EDGE_NONE) {
                     val targetX = curSpanX

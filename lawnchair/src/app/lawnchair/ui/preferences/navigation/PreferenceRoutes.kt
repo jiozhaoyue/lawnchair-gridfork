@@ -230,6 +230,11 @@ data object CreateBackup : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object LayoutSnapshots : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/layout-snapshots"
+}
+
+@Serializable
 data class RestoreBackup(val base64Uri: String) : PreferenceRoute
 
 @Serializable

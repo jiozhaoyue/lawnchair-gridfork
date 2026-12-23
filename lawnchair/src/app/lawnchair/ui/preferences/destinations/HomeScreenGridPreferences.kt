@@ -24,6 +24,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +37,7 @@ import app.lawnchair.preferences.asPreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
+import app.lawnchair.snapshot.LayoutSnapshotManager
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.components.GridOverridesPreview
@@ -46,6 +48,7 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.R
+import kotlinx.coroutines.launch
 
 @Composable
 fun HomeScreenGridPreferences(
@@ -220,15 +223,22 @@ fun HomeScreenGridPreferences(
 
                     val navController = LocalNavController.current
                     val context = LocalContext.current
+                    val scope = rememberCoroutineScope()
                     val applyOverrides = {
-                        prefs.batchEdit {
-                            columnsAdapter.onChange(columns.intValue)
-                            rowsAdapter.onChange(rows.intValue)
-                            hotseatColumnsAdapter.onChange(hotseatColumns.intValue)
-                            hotseatColumnsUnfoldedAdapter.onChange(hotseatColumnsUnfolded.intValue)
+                        scope.launch {
+                            LayoutSnapshotManager.captureAutoSnapshotIfEnabled(
+                                context = context,
+                                reason = "网格变更前 ${originalColumns}×${originalRows} → ${columns.intValue}×${rows.intValue}",
+                            )
+                            prefs.batchEdit {
+                                columnsAdapter.onChange(columns.intValue)
+                                rowsAdapter.onChange(rows.intValue)
+                                hotseatColumnsAdapter.onChange(hotseatColumns.intValue)
+                                hotseatColumnsUnfoldedAdapter.onChange(hotseatColumnsUnfolded.intValue)
+                            }
+                            InvariantDeviceProfile.INSTANCE.get(context).onPreferencesChanged(context)
+                            navController.popBackStack()
                         }
-                        InvariantDeviceProfile.INSTANCE.get(context).onPreferencesChanged(context)
-                        navController.popBackStack()
                     }
 
                     val isChanged = columns.intValue != originalColumns ||
