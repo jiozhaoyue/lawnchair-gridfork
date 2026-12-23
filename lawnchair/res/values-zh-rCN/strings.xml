@@ -581,8 +581,8 @@
     <!-- General and home screen settings -->
     <string name="home_screen_rotation_label">主屏幕旋转</string>
     <string name="home_screen_rotation_description">允许在设备旋转时旋转主屏幕</string>
-    <string name="pan_to_move_icon_label">Tilt to switch pages</string>
-    <string name="pan_to_move_icon_description">When moving items, tilt left for the previous page or right for the next page</string>
+    <string name="pan_to_move_icon_label">倾斜翻页</string>
+    <string name="pan_to_move_icon_description">移动项目时，向左倾斜切至上一页，向右倾斜切至下一页</string>
     <string name="pan_to_move_sensitivity_label">倾斜灵敏度</string>
     <string name="auto_updater_label">自动检查更新</string>
     <string name="auto_updater_description">打开关于屏幕时检查每日更新</string>

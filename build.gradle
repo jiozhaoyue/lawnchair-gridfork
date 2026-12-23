@@ -159,6 +159,25 @@ android {
         buildConfigField "String", "VERSION_DISPLAY_NAME", "\"${versionDisplayName}\""
         buildConfigField "String", "MAJOR_VERSION", "\"${majorVersion}\""
         buildConfigField "String", "COMMIT_HASH", "\"${buildCommit}\""
+        def envRepo = System.getenv("GITHUB_REPOSITORY")
+        def remoteUrl = ""
+        if (!envRepo) {
+            try {
+                remoteUrl = ["git", "remote", "get-url", "origin"].execute().text.trim()
+            } catch (Exception ignored) {}
+        }
+        def repoSlug = envRepo ?: (remoteUrl =~ /github\.com[:\/]([^\/]+\/[^\/.]+)(?:\.git)?$/ ? (remoteUrl =~ /github\.com[:\/]([^\/]+\/[^\/.]+)(?:\.git)?$/)[0][1] : "jiozhaoyue/lawnchair-gridfork")
+        def repoParts = repoSlug.split("/")
+        def forkRepoOwner = repoParts.length == 2 ? repoParts[0] : "jiozhaoyue"
+        def forkRepoName = repoParts.length == 2 ? repoParts[1] : "lawnchair-gridfork"
+        def forkRepoUrl = "https://github.com/${forkRepoOwner}/${forkRepoName}"
+        buildConfigField "String", "FORK_REPO_OWNER", "\"${forkRepoOwner}\""
+        buildConfigField "String", "FORK_REPO_NAME", "\"${forkRepoName}\""
+        buildConfigField "String", "FORK_REPO_URL", "\"${forkRepoUrl}\""
+        buildConfigField "String", "FORK_RELEASES_URL", "\"${forkRepoUrl}/releases\""
+        buildConfigField "String", "FORK_ISSUES_URL", "\"${forkRepoUrl}/issues\""
+        buildConfigField "String", "FORK_COMMIT_URL_PREFIX", "\"${forkRepoUrl}/commit/\""
+        buildConfigField "String", "FORK_RAW_BASE_URL", "\"https://raw.githubusercontent.com/${forkRepoOwner}/${forkRepoName}/\""
         buildConfigField "boolean", "ENABLE_AUTO_INSTALLS_LAYOUT", "false"
 
         manifestPlaceholders.quickstepMinSdk = quickstepMinSdk
