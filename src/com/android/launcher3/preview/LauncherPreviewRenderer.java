@@ -356,7 +356,7 @@ public class LauncherPreviewRenderer extends BaseContext
         itemIdMap.stream()
                 .filter(currentScreenContentFilter(IntSet.wrap(mWorkspaceScreens.keySet())))
                 .forEach(info -> {
-                    if (info.container == LauncherSettings.Favorites.CONTAINER_DESKTOP) {
+                    if (info.container == com.android.launcher3.LauncherSettings.Favorites.CONTAINER_DESKTOP) {
                         int sx = Math.max(1, Math.min(info.spanX, previewCols));
                         int sy = Math.max(1, Math.min(info.spanY, previewRows));
                         int cx = info.cellX;
