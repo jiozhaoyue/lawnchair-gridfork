@@ -251,6 +251,10 @@ public class AddWorkspaceItemsTask implements ModelUpdateTask {
                         if (intentWithPkg.equals(s) || intentWithoutPkg.equals(s)) {
                             return true;
                         }
+                        if (intent.getComponent() != null
+                                && intent.getComponent().equals(item.getIntent().getComponent())) {
+                            return true;
+                        }
 
                         // checking for existing promise icon with same package name
                         if (isLauncherAppTarget

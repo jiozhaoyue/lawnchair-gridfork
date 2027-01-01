@@ -144,6 +144,9 @@ public class PackageUpdatedTask implements ModelUpdateTask {
                     }
                     activitiesLists.put(packages[i],
                             appsList.addPackage(context, packages[i], mUser));
+                    if (PreferenceManager.getInstance(context).getAddIconToHome().get()) {
+                        ItemInstallQueue.INSTANCE.get(context).queueItem(packages[i], mUser);
+                    }
                 }
                 flagOp = FlagOp.NO_OP.removeFlag(WorkspaceItemInfo.FLAG_DISABLED_NOT_AVAILABLE);
                 break;
