@@ -1217,6 +1217,11 @@
     <string name="large_folder_drag_resize">Drag to resize</string>
     <string name="large_folder_quick_toggle_scroll">Enable inner scroll</string>
     <string name="large_folder_quick_toggle_fixed">Switch to fixed 9-grid</string>
+    <string name="large_folder_preset_2x2">Switch to 4-grid (2×2)</string>
+    <string name="large_folder_preset_3x3">Switch to 9-grid (3×3)</string>
+    <string name="large_folder_size_preset_label">Quick tile presets</string>
+    <string name="large_folder_inner_preset_2x2">4-grid 2×2</string>
+    <string name="large_folder_inner_preset_3x3">9-grid 3×3</string>
     <string name="folder_sort_by_name">Sort apps A–Z</string>
     <string name="layout_snapshots_label">Layout snapshots &amp; version control</string>
     <string name="layout_snapshots_description">Save named snapshots, track branches, diff changes, and roll back layouts</string>

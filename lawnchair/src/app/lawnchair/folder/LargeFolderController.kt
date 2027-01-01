@@ -89,6 +89,32 @@ object LargeFolderController {
                 true
             }
         }
+        if (info.spanX > 1 || info.spanY > 1) {
+            val curInnerCols = info.largeFolderColumns
+            val curInnerRows = info.largeFolderRows
+            if (curInnerCols != 2 || curInnerRows != 2) {
+                buttons += OptionsPopupView.OptionItem(
+                    launcher,
+                    R.string.large_folder_preset_2x2,
+                    R.drawable.ic_folder,
+                    StatsLogManager.LauncherEvent.IGNORE,
+                ) {
+                    setInnerGrid(launcher, icon, 2, 2)
+                    true
+                }
+            }
+            if (curInnerCols != 3 || curInnerRows != 3) {
+                buttons += OptionsPopupView.OptionItem(
+                    launcher,
+                    R.string.large_folder_preset_3x3,
+                    R.drawable.ic_folder,
+                    StatsLogManager.LauncherEvent.IGNORE,
+                ) {
+                    setInnerGrid(launcher, icon, 3, 3)
+                    true
+                }
+            }
+        }
         buttons += OptionsPopupView.OptionItem(
             launcher,
             R.string.large_folder_settings,

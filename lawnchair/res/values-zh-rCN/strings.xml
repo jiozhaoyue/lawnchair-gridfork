@@ -960,6 +960,11 @@
     <string name="large_folder_drag_resize">拖拽调整大小</string>
     <string name="large_folder_quick_toggle_scroll">切换为内网格滑动</string>
     <string name="large_folder_quick_toggle_fixed">切换为固定九宫格</string>
+    <string name="large_folder_preset_2x2">切为四宫格 (2×2)</string>
+    <string name="large_folder_preset_3x3">切为九宫格 (3×3)</string>
+    <string name="large_folder_size_preset_label">外框尺寸预设</string>
+    <string name="large_folder_inner_preset_2x2">四宫格 2×2</string>
+    <string name="large_folder_inner_preset_3x3">九宫格 3×3</string>
     <string name="folder_sort_by_name">按名称排序应用</string>
     <string name="layout_snapshots_label">布局快照与版本控制</string>
     <string name="layout_snapshots_description">创建命名快照、管理分支、对比布局差异并随时一键回滚</string>

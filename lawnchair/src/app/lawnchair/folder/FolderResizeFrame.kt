@@ -174,6 +174,7 @@ class FolderResizeFrame(
                 activeEdge = edge
                 downX = ev.x
                 downY = ev.y
+                parent?.requestDisallowInterceptTouchEvent(true)
                 return true
             }
             if (!frameRect.contains(ev.x, ev.y)) {
@@ -260,6 +261,7 @@ class FolderResizeFrame(
             }
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                parent?.requestDisallowInterceptTouchEvent(false)
                 if (activeEdge != EDGE_NONE) {
                     val targetX = curSpanX
                     val targetY = curSpanY

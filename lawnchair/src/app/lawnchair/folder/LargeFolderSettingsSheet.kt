@@ -111,6 +111,22 @@ fun LargeFolderSettingsSheet(
         )
 
         PreferenceGroup(heading = stringResource(id = R.string.large_folder_size_label)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+            ) {
+                listOf(1 to 1, 2 to 2, 2 to 3, 3 to 2, 3 to 3)
+                    .filter { (c, r) -> c <= maxSpan.x && r <= maxSpan.y }
+                    .forEach { (c, r) ->
+                        FilterChip(
+                            selected = columns == c && rows == r,
+                            onClick = { applySize(c, r) },
+                            label = { Text(text = "$c×$r") },
+                        )
+                    }
+            }
             StepperPreference(
                 label = stringResource(id = R.string.large_folder_columns),
                 value = columns,
@@ -133,11 +149,18 @@ fun LargeFolderSettingsSheet(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 6.dp),
                 ) {
-                    listOf(2 to 2, 3 to 3, 3 to 4, 4 to 4, 4 to 5, 5 to 5).forEach { (c, r) ->
+                    val label2x2 = stringResource(id = R.string.large_folder_inner_preset_2x2)
+                    val label3x3 = stringResource(id = R.string.large_folder_inner_preset_3x3)
+                    listOf(2 to 2, 3 to 3, 2 to 3, 3 to 2, 3 to 4, 4 to 4).forEach { (c, r) ->
+                        val chipLabel = when {
+                            c == 2 && r == 2 -> label2x2
+                            c == 3 && r == 3 -> label3x3
+                            else -> "$c×$r"
+                        }
                         FilterChip(
                             selected = innerCols == c && innerRows == r,
                             onClick = { applyInnerGrid(c, r) },
-                            label = { Text(text = "$c×$r") },
+                            label = { Text(text = chipLabel) },
                         )
                     }
                 }
