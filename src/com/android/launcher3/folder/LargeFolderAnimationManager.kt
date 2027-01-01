@@ -97,6 +97,13 @@ class LargeFolderAnimationManager(private val folder: Folder) : FolderAnimationC
                 interpolator = mainInterpolator
             }
         }
+        if (!isOpening) {
+            animators += ObjectAnimator.ofFloat(folder, View.ALPHA, 1f, 0f).apply {
+                startDelay = (CLOSE_DURATION * 0.55f).roundToInt().toLong()
+                duration = (CLOSE_DURATION * 0.45f).roundToInt().toLong()
+                interpolator = Interpolators.LINEAR
+            }
+        }
         contentViews.forEach { view ->
             val fromAlpha = if (isOpening) 0f else 1f
             val toAlpha = if (isOpening) 1f else 0f
@@ -134,6 +141,7 @@ class LargeFolderAnimationManager(private val folder: Folder) : FolderAnimationC
                             it.scaleX = 1f
                             it.scaleY = 1f
                         }
+                        folder.alpha = 1f
                         background?.setColor(folderColor)
                     }
                 },

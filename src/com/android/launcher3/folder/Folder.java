@@ -894,8 +894,9 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
             @Override
             public void onAnimationStart(Animator animation) {
                 if (mFolderIcon.isLargeFolderMode()) {
+                    // Keep the large folder tile drawn underneath the overlay animation so it
+                    // never vanishes and pops back in on close.
                     mFolderIcon.clearLargeFolderLaunchState();
-                    mFolderIcon.setIconVisible(false);
                     return;
                 }
                 mFolderIcon.setIconVisible(false);
