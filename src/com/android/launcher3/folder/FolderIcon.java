@@ -162,9 +162,9 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
     private float mScaleForReorderBounce = 1f;
 
     // Large folders with decoupled inner grid (e.g. 2x2 tile -> 3x3 9-grid).
-    private static final float LARGE_TILE_PADDING_FACTOR = 0.045f;
-    private static final float LARGE_ICON_SLOT_FACTOR = 0.88f;
-    private static final float LARGE_OVERFLOW_ICON_FACTOR = 0.86f;
+    private static final float LARGE_TILE_PADDING_FACTOR = 0.018f;
+    private static final float LARGE_ICON_SLOT_FACTOR = 0.95f;
+    private static final float LARGE_OVERFLOW_ICON_FACTOR = 0.92f;
     private static final float LARGE_PRESSED_SCALE = 0.88f;
     private static final float LARGE_CORNER_FACTOR = 0.3f;
     private static final int LARGE_OVERFLOW_PREVIEW_COUNT = 4;
@@ -1281,7 +1281,7 @@ public class FolderIcon extends FrameLayout implements FloatingIconViewCompanion
 
         Paint.FontMetrics fm = mFolderName.getPaint().getFontMetrics();
         int textHeight = (int) Math.ceil(fm.bottom - fm.top);
-        int minGapPx = Math.round(4f * getResources().getDisplayMetrics().density);
+        int minGapPx = Math.round(1.5f * getResources().getDisplayMetrics().density);
         int tileLeft = minGapPx;
         int tileTop = minGapPx;
         int tileRight = Math.max(tileLeft + 1, width - minGapPx);
